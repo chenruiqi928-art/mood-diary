@@ -1,0 +1,174 @@
+/* 登录注册页面整体布局 */
+.auth-page {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #fcfaf5;
+}
+
+/* 左侧摄影背景 */
+.auth-cover {
+  background-image: url('../assets/lake.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* 右侧表单区域 */
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+}
+
+/* 表单内容 */
+.auth-content {
+  width: 100%;
+  max-width: 360px;
+}
+
+/* 系统名称 */
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #254844;
+  font-size: 25px;
+  font-weight: bold;
+  font-family: var(--serif);
+  letter-spacing: 3px;
+  margin-bottom: 64px;
+}
+
+.auth-brand svg {
+  width: 34px;
+  height: 34px;
+  color: #ac502f;
+}
+
+/* 页面标题 */
+.auth-content h1 {
+  font-size: 34px;
+  font-family: var(--serif);
+  color: #254844;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+}
+
+/* 页面介绍 */
+.auth-description {
+  color: #79817a;
+  margin-bottom: 38px;
+  font-size: 15px;
+}
+
+/* 输入框分组 */
+.auth-page .form-group {
+  margin-bottom: 26px;
+}
+
+.auth-page .form-group label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #374b45;
+}
+
+/* 输入框 */
+.auth-page .form-group input {
+  width: 100%;
+  padding: 12px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #c9cec7;
+  border-radius: 0;
+  outline: none;
+  font-size: 16px;
+  transition: border-color 0.2s;
+}
+
+/* 输入框获得焦点 */
+.auth-page .form-group input:focus {
+  border-bottom: 2px solid #254844;
+}
+
+.auth-page .form-group input::placeholder {
+  color: #a0a69f;
+}
+
+/* 登录按钮 */
+.auth-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 14px;
+  background: #254844;
+  color: white;
+  border-radius: 4px;
+  font-size: 16px;
+  letter-spacing: 4px;
+  transition: background 0.2s;
+}
+
+.auth-button:hover {
+  background: #35625b;
+  color: white;
+}
+
+.auth-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 错误提示 */
+.auth-error {
+  color: #b64936;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+/* 登录注册切换 */
+.auth-switch {
+  margin-top: 28px;
+  text-align: center;
+  color: #79817a;
+  font-size: 14px;
+}
+
+.auth-switch a {
+  color: #254844;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+/* 手机端适配 */
+@media (max-width: 768px) {
+
+  .auth-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: 24vh 1fr;
+  }
+
+  .auth-cover {
+    background-position: center 70%;
+  }
+
+  .auth-panel {
+    padding: 32px 28px;
+  }
+
+  .auth-brand {
+    margin-bottom: 32px;
+  }
+
+}
+/* 注册成功提示 */
+.auth-success {
+  color: #287052;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
