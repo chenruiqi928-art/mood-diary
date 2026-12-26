@@ -1,0 +1,120 @@
+package cn.xinqing.diary.statistics;
+
+import cn.xinqing.diary.common.Result;
+import cn.xinqing.diary.statistics.vo.CalendarDayVO;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+import cn.xinqing.diary.statistics.vo.OverviewVO;
+
+import cn.xinqing.diary.statistics.vo.TrendVO;
+/**
+ * 情绪统计控制层
+ */
+@RestController
+@RequestMapping("/api/statistics")
+@RequiredArgsConstructor
+public class StatisticsController {
+
+    private final StatisticsService statisticsService;
+
+    /**
+     * 查询指定月份的心情日历
+     */
+    @GetMapping("/calendar")
+    public ResponseEntity<Result<List<CalendarDayVO>>> getCalendar(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam("month") String month
+    ) {
+
+        // 从JWT中获取当前登录用户ID
+        Long userId = Long.valueOf(jwt.getSubject());
+
+        YearMonth yearMonth;
+
+        try {
+            // 将月份字符串转换为YearMonth对象
+            yearMonth = YearMonth.parse(month);
+
+        } catch (DateTimeParseException e) {
+
+            return ResponseEntity.badRequest()
+                    .body(Result.error(
+                            400,
+                            "月份格式错误，请使用yyyy-MM格式"
+                    ));
+        }
+
+        // 限制查询范围，确保月份边界在数据库支持范围内
+        if (yearMonth.getYear() < 1000
+                || yearMonth.getYear() > 9998) {
+
+            return ResponseEntity.badRequest()
+                    .body(Result.error(400, "月份超出查询范围"));
+        }
+
+        // 调用业务层获取心情日历
+        List<CalendarDayVO> result =
+                statisticsService.getCalendar(userId, yearMonth);
+
+        // 返回查询结果
+        return ResponseEntity.ok(Result.success(result));
+    }
+
+
+    /**
+     * 获取首页统计概览
+     */
+    @GetMapping("/overview")
+    public ResponseEntity<Result<OverviewVO>> getOverview(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        // 获取当前登录用户ID
+        Long userId = Long.valueOf(jwt.getSubject());
+
+        // 获取首页统计数据
+        OverviewVO overview =
+                statisticsService.getOverview(userId);
+
+        return ResponseEntity.ok(Result.success(overview));
+    }
+    /**
+     * 获取最近7天或30天的情绪趋势
+     */
+    @GetMapping("/trend")
+    public ResponseEntity<Result<List<TrendVO>>> getTrend(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(value = "days", defaultValue = "7") int days
+    ) {
+
+        // 限制允许查询的统计天数
+        if (days != 7 && days != 30) {
+
+            return ResponseEntity.badRequest()
+                    .body(Result.error(
+                            400,
+                            "统计天数只能为7天或30天"
+                    ));
+        }
+
+        // 获取当前登录用户ID
+        Long userId = Long.valueOf(jwt.getSubject());
+
+        // 查询情绪趋势
+        List<TrendVO> result =
+                statisticsService.getTrend(userId, days);
+
+        return ResponseEntity.ok(Result.success(result));
+    }
+
+}

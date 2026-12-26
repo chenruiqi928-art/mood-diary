@@ -1,0 +1,137 @@
+package cn.xinqing.diary.statistics;
+
+import cn.xinqing.diary.statistics.vo.CalendarDayVO;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import cn.xinqing.diary.statistics.vo.OverviewVO;
+
+import cn.xinqing.diary.statistics.vo.TrendVO;
+/**
+ * 情绪统计数据访问层
+ */
+@Mapper
+public interface StatisticsMapper {
+
+    /**
+     * 查询指定时间范围内的每日心情统计
+     */
+    @Select("""
+            WITH daily_data AS (
+                SELECT
+                    id,
+                    DATE(record_time) AS record_date,
+                    record_time,
+                    mood_type,
+
+                    COUNT(*) OVER (
+                        PARTITION BY DATE(record_time)
+                    ) AS record_count,
+
+                    AVG(mood_score) OVER (
+                        PARTITION BY DATE(record_time)
+                    ) AS average_score,
+
+                    COUNT(*) OVER (
+                        PARTITION BY DATE(record_time), mood_type
+                    ) AS mood_count
+
+                FROM diary
+                WHERE user_id = #{userId}
+                AND record_time >= #{startTime}
+                AND record_time < #{endTime}
+            ),
+
+            ranked_data AS (
+                SELECT
+                    record_date,
+                    record_count,
+                    average_score,
+                    mood_type,
+
+                    ROW_NUMBER() OVER (
+                        PARTITION BY record_date
+                        ORDER BY mood_count DESC,
+                                 record_time DESC,
+                                 id DESC
+                    ) AS rn
+
+                FROM daily_data
+            )
+
+            SELECT
+                record_date AS date,
+                record_count AS recordCount,
+                average_score AS averageScore,
+                mood_type AS moodType
+
+            FROM ranked_data
+            WHERE rn = 1
+            ORDER BY record_date ASC
+            """)
+    List<CalendarDayVO> selectCalendar(
+            @Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+
+    /**
+     * 查询首页统计概览
+     * 统计累计记录次数和本月平均评分
+     */
+    @Select("""
+            SELECT
+                COUNT(*) AS totalCount,
+
+                AVG(
+                    CASE
+                        WHEN record_time >= #{startTime}
+                        AND record_time < #{endTime}
+                        THEN mood_score
+                    END
+                ) AS monthAverage
+
+            FROM diary
+
+            WHERE user_id = #{userId}
+            """)
+    OverviewVO selectOverview(
+            @Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+
+
+    /**
+     * 查询指定时间范围内每天的平均心情评分
+     */
+    @Select("""
+            SELECT
+                DATE(record_time) AS date,
+                AVG(mood_score) AS averageScore
+
+            FROM diary
+
+            WHERE user_id = #{userId}
+            AND record_time >= #{startTime}
+            AND record_time < #{endTime}
+
+            GROUP BY DATE(record_time)
+
+            ORDER BY DATE(record_time) ASC
+            """)
+    List<TrendVO> selectTrend(
+            @Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+
+}

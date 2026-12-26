@@ -136,3 +136,300 @@ article p{white-space:pre-wrap}
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* 我的日记：让关键词输入框占据剩余空间 */
+.diary-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 176px 142px 88px 76px;
+  gap: 12px;
+  padding: 22px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.diary-filters :is(input, select, button),
+.page-actions button {
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 5px;
+}
+
+.diary-filters :is(input, select) {
+  width: 100%;
+  padding: 8px 12px;
+  background: #fffefa;
+}
+
+.diary-filters input::placeholder {
+  color: #6b756f;
+}
+
+.diary-filters .search-btn {
+  background: var(--ink);
+  color: white;
+}
+
+.diary-filters .search-btn:enabled:hover {
+  background: #33605a;
+}
+
+.diary-filters .reset-btn,
+.page-actions button {
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.diary-filters .reset-btn:hover,
+.page-actions button:enabled:hover {
+  border-color: #95aca0;
+  background: #edf3eb;
+}
+
+.diary-filters :focus-visible,
+.page-actions button:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 2px;
+}
+
+/* 固定数字宽度，翻页时保持按钮位置稳定 */
+.diary-pagination,
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.diary-pagination {
+  justify-content: space-between;
+  padding: 24px 0;
+  color: #586b62;
+  font-size: 14px;
+}
+
+.page-actions button {
+  gap: 4px;
+  padding: 0 12px;
+}
+
+.page-actions span {
+  min-width: 5em;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* 窄屏优先保留搜索框和日期控件的可用宽度 */
+@media (max-width: 800px) {
+  .diary-filters {
+    grid-template-columns: minmax(160px, 1fr) 1fr 84px 76px;
+  }
+
+  .diary-filters input[type="search"] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 570px) {
+  .diary-filters {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 10px;
+    padding: 16px 0;
+  }
+
+  .diary-filters :is(input, select) {
+    font-size: 16px;
+    padding-inline: 8px;
+  }
+
+  .diary-pagination {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .page-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .page-actions button {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .diary-filters :is(input, select) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 整行是详情入口，窄列表只保留箭头，给标题留出空间 */
+.entry::after {
+  content: "查看详情 ›";
+  align-self: center;
+  flex: none;
+  color: #536f64;
+  font-size: 14px;
+}
+
+.entry:is(:hover, :focus-visible)::after {
+  color: var(--rust);
+  text-decoration: underline;
+}
+
+@media (max-width: 570px), (min-width: 871px) {
+  .home .entry::after {
+    content: "›";
+    font-size: 24px;
+  }
+}
+
+/* 长日记在弹窗内滚动，关闭按钮始终可见 */
+.diary-detail {
+  width: min(610px, 92%);
+  border-radius: 18px;
+  max-height: 82dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 clamp(18px, 4vw, 34px) 28px;
+}
+
+.diary-detail > .row {
+  position: sticky;
+  top: 0;
+  background: #fcfaf5;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  margin-bottom: 16px;
+}
+
+.diary-detail .row button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.diary-detail .row button:hover {
+  background: #f2efe8;
+}
+
+.detail-mood, .detail-tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.detail-mood svg { margin: 0; }
+.diary-detail small { margin-top: 6px; color: #586b62; }
+.detail-tags { flex-wrap: wrap; }
+.detail-tags span {
+  margin-top: 8px;
+  padding: 2px 9px;
+  background: #edf3eb;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.diary-detail h3 { margin: 22px 0 10px; font: bold 22px/1.5 var(--serif); }
+.diary-detail article p { font-size: 16px; line-height: 1.95; }
+
+/* 编辑表单与首页共用组件，在弹窗内按可用宽度排列 */
+.diary-detail .edit-entry {
+  margin: 24px 0 0 auto;
+  border-radius: 8px;
+}
+
+/* 将删除和编辑分开放置，降低误触风险 */
+.diary-detail .detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.detail-actions .edit-entry { margin-top: 0; }
+.detail-actions .delete-entry {
+  min-height: 44px;
+  padding: 0 8px;
+  color: #993e29;
+  border-radius: 8px;
+}
+.detail-actions .delete-entry:enabled:hover { background: #f9eae1; }
+.diary-detail .delete-error { color: #993e29; margin-top: 12px; }
+
+.diary-detail.editing {
+  width: min(760px, 94%);
+}
+
+.diary-detail .moods {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.diary-detail .actions {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.diary-detail .actions label {
+  flex: 1 0 215px;
+}
+
+.diary-detail .actions .primary {
+  margin-left: auto;
+  border-radius: 8px;
+}
+
+@media (max-width: 680px) {
+  .diary-detail .moods { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .diary-detail .actions label { flex-basis: 100%; }
+  .diary-detail .actions .primary { padding-inline: 12px; gap: 6px; }
+}
+
+/* 日记详情中的单篇分析，长文本在弹窗内换行 */
+.diary-detail .ai-note {
+  margin-top: 24px;
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: 18px;
+  background: #eff3eb;
+  overflow-wrap: anywhere;
+}
+.ai-note .ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ai-note .ai-head strong { font: bold 18px/1.5 var(--serif); color: var(--ink); }
+.ai-note .ai-head button {
+  border: 1px solid #99afa3;
+  border-radius: 20px;
+  padding: 6px 15px;
+  background: #fcfaf5;
+  color: var(--ink);
+  font-size: 14px;
+}
+.ai-note .ai-head button:enabled:hover { background: var(--ink); color: white; }
+.diary-detail article .ai-note p { margin: 10px 0 0; font-size: 14px; line-height: 1.8; color: #526859; }
+.diary-detail article .ai-note .ai-error { color: #943d26; }
+.ai-note dl, .ai-note dd, .ai-note ul { margin: 0; }
+.ai-note dt { margin: 16px 0 5px; font-weight: 600; color: var(--ink); }
+.ai-note dd { line-height: 1.85; white-space: pre-line; }
+.ai-note dd span {
+  display: inline-block;
+  margin: 3px 8px 0 0;
+  padding: 2px 12px;
+  border-radius: 16px;
+  background: #dce8da;
+  font-size: 14px;
+}
+.ai-note ul { padding-left: 1.3em; }
+.ai-note li::marker { color: var(--rust); }
+.ai-note .ai-spin { animation: ai-turn 1s linear infinite; }
+@keyframes ai-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ai-note .ai-spin { animation: none; }
+}

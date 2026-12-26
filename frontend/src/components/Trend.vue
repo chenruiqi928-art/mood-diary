@@ -1,15 +1,19 @@
 <script setup>
 import { computed } from 'vue'
-import { dayKey } from '../preview'
-const props = defineProps({ entries:Array, days:Number })
+const props = defineProps({
+  data: { type: Array, required: true },
+  days: { type: Number, required: true }
+})
 
-// 按记录等权求日均分，缺失日期断开折线。
-const points = computed(()=>Array.from({length:props.days},(_,i)=>{
-  const key = dayKey(Date.now()-(props.days-1-i)*86400000)
-  const list = props.entries.filter(e=>dayKey(e.time)===key)
-  const avg = list.length?list.reduce((sum,e)=>sum+e.score,0)/list.length:null
-  return {x:36+i*424/(props.days-1),y:166-avg*15,key,avg}
-}))
+// 后端已按东八区自然日补齐日期，空值占据横轴位置，但不绘制评分点。
+const points = computed(() => props.data.map(({ date, averageScore }, index) => ({
+  key: date,
+  avg: averageScore,
+  x: 36 + index * 424 / (props.days - 1),
+  y: averageScore === null ? null : 166 - averageScore * 15
+})))
+
+// 只连接相邻且都有评分的日期。
 const paths = computed(()=>{
   const groups = []
   points.value.forEach((p,i)=>{
@@ -39,7 +43,7 @@ const paths = computed(()=>{
     </g>
     <g v-for="(p,i) in points" :key="p.key">
       <circle v-if="p.avg!==null" :cx="p.x" :cy="p.y" r="4.5" fill="white" stroke="#365c5a" stroke-width="2.5"><title>{{p.key}} · {{p.avg.toFixed(1)}} 分</title></circle>
-      <text v-if="days===7 || i%5===0" :x="p.x" y="193">{{p.key.slice(5).replace('-','/')}}</text>
+      <text v-if="days===7 || i%5===0 || i===days-1" :x="p.x" y="193">{{p.key.slice(5).replace('-','/')}}</text>
     </g>
   </svg>
 </template>
