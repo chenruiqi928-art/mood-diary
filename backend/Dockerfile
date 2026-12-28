@@ -7,11 +7,14 @@ WORKDIR /app
 # 复制 Maven 配置文件
 COPY pom.xml .
 
+# 复制 Maven 镜像源配置
+COPY settings.xml .
+
 # 复制项目源码
 COPY src ./src
 
 # 编译并打包项目
-RUN mvn -B clean package -DskipTests
+RUN mvn -B -s settings.xml clean package -DskipTests
 
 
 # 第二阶段：运行项目
