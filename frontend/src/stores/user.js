@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { login, logout } from '../api/auth'
+import { getProfile, updateNickname } from '../api/user'
 // 浏览器会话存储的键名
 const STORAGE_KEY = 'mood_user'
 
@@ -69,6 +70,52 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  // 同步用户资料，同时保留原有登录信息
+  function saveProfile(profile) {
+
+    if (!userInfo.value) return
+
+    const updatedUser = {
+      ...userInfo.value,
+      username: profile.username,
+      nickname: profile.nickname
+    }
+
+    // 更新浏览器会话存储
+    sessionStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(updatedUser)
+    )
+
+    // 更新Pinia响应式状态
+    userInfo.value = updatedUser
+  }
+
+  // 获取最新个人资料
+  async function loadProfile() {
+
+    const currentToken = token.value
+
+    const result = await getProfile()
+
+    // 防止切换账号后旧请求覆盖新用户信息
+    if (currentToken !== token.value) return
+
+    saveProfile(result.data)
+  }
+
+  // 修改昵称并同步用户状态
+  async function changeNickname(nickname) {
+
+    const currentToken = token.value
+
+    const result = await updateNickname(nickname)
+
+    if (currentToken !== token.value) return
+
+    saveProfile(result.data)
+  }
+
     // 对外提供状态和操作方法
   return {
     userInfo,
@@ -77,7 +124,9 @@ export const useUserStore = defineStore('user', () => {
     isAdmin,
     loginUser,
     logoutUser,
-    clearUser
+    clearUser,
+    loadProfile,
+    changeNickname
   }
 
 })

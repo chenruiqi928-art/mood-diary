@@ -484,6 +484,23 @@ article p{white-space:pre-wrap}
 }
 .mood-legend i { width: 11px; height: 11px; border-radius: 50%; }
 .mood-legend b { text-align: right; color: var(--ink); }
+
+/* 账号菜单与个人资料弹窗 */
+.account .menu { padding: 10px; border-radius: 16px; }
+.account .menu small { display: block; padding: 8px 12px 12px; overflow-wrap: anywhere; color: #526859; border-bottom: 1px solid var(--line); }
+.account .menu button { margin: 4px 0 0; width: 100%; padding: 10px 12px; justify-content: flex-start; border-radius: 9px; }
+.account .menu button:hover, .account .menu button:focus-visible { background: #eef2e9; }
+.account .menu .logout-button { color: var(--rust); }
+dialog.profile-dialog { border-radius: 20px; padding: clamp(20px, 5vw, 32px); }
+.profile-dialog h2 { margin: 0; color: var(--ink); }
+.profile-dialog label { display: grid; gap: 8px; }
+.profile-dialog input { width: 100%; min-width: 0; border: 1px solid #aabbb1; border-radius: 10px; padding: 11px 12px; background: #fffefa; }
+.profile-dialog input:focus { outline: 2px solid var(--ink); outline-offset: 2px; }
+.profile-dialog [role="alert"] { color: #943d26; font-size: 14px; }
+.profile-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.profile-actions button { min-height: 42px; padding: 8px 20px; border: 1px solid var(--line); border-radius: 24px; }
+.profile-actions button[type="submit"] { background: var(--ink); color: white; }
+.profile-actions button[type="submit"]:enabled:hover { background: #34615a; }
 .factor-chart { width: 100%; min-height: 220px; }
 /* 周报独占一行，生成失败时保留上一次的阅读区。 */
 .weekly-report {
@@ -525,4 +542,41 @@ article p{white-space:pre-wrap}
 @media (max-width: 520px) {
   .mood-breakdown { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .mood-ring { max-width: 210px; margin: auto; }
+}
+
+/* 管理员后台：小屏只滚动表格，保留筛选栏和分页操作 */
+.admin-page .bar { border-bottom: 1px solid var(--line); }
+.admin-page h1 { font: bold 28px var(--serif); }
+.admin-page section { margin-top: 36px; }
+.admin-page h2 { margin-bottom: 18px; font-size: 21px; }
+.admin-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.admin-card { display: grid; gap: 10px; background: #edf2e9; padding: clamp(14px, 3vw, 28px); border-radius: 18px; }
+.admin-card:last-child { background: #f6ecdf; }
+.admin-card strong { font: bold 32px Georgia, serif; overflow-wrap: anywhere; }
+.admin-search { display: grid; grid-template-columns: 1fr 160px auto auto; gap: 12px; margin-bottom: 20px; }
+.admin-search :is(input, select, button), .admin-pagination button, .admin-confirm button {
+  min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 9px 18px; background: #fffdf9;
+}
+.admin-search button[type=submit], .admin-confirm .confirm { background: var(--ink); color: white; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; }
+.admin-table :is(th, td) { padding: 15px 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.admin-table th { background: #f2f2eb; font-weight: 500; }
+.admin-table td:nth-child(5) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-table :is(.status-active, .status-disabled) { white-space: nowrap; font-size: 13px; padding: 4px 10px; border-radius: 20px; }
+.admin-table .status-active { background: #e4eee3; color: #315c42; }
+.admin-table .status-disabled { background: #f7e8df; color: #913f28; }
+.admin-table button { color: var(--ink); white-space: nowrap; }
+.admin-table button.danger, .admin-confirm [role=alert] { color: #963d25; }
+.admin-pagination, .admin-confirm .buttons { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.admin-pagination span:first-child { margin-right: auto; }
+.admin-confirm { width: min(420px, 90vw); border-radius: 22px; overflow-wrap: anywhere; }
+.admin-confirm::backdrop { background: #152e2859; }
+.admin-confirm p { margin-top: 12px; }
+.admin-confirm .confirm.danger { background: #963d25; }
+@media (max-width: 680px) {
+  .admin-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-pagination { justify-content: center; font-size: 13px; gap: 8px; }
+  .admin-pagination span:first-child { width: 100%; }
+  .admin-pagination button { padding: 8px 10px; }
 }

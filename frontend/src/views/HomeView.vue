@@ -13,6 +13,7 @@ import { getCalendar, getOverview, getTrend } from '../api/statistics'
 import MoodDistribution from '../components/MoodDistribution.vue'
 import FactorStatistics from '../components/FactorStatistics.vue'
 import WeeklyReport from '../components/WeeklyReport.vue'
+import { updatePassword } from '../api/user'
 
 const nav = ['今日','我的日记','心情日历','情绪统计']
 const tab = ref(0)
@@ -69,6 +70,37 @@ const username = computed(() =>
 const loggingOut = ref(false)
 
 const menu = ref(false)
+
+// 修改昵称弹窗
+const nicknameDialog = ref(null)
+
+// 新昵称
+const newNickname = ref('')
+
+// 昵称保存状态
+const nicknameLoading = ref(false)
+
+// 昵称错误提示
+const nicknameError = ref('')
+
+// 修改密码弹窗
+const passwordDialog = ref(null)
+
+// 原密码
+const oldPassword = ref('')
+
+// 新密码
+const newPassword = ref('')
+
+// 确认新密码
+const confirmPassword = ref('')
+
+// 保存状态
+const passwordLoading = ref(false)
+
+// 错误提示
+const passwordError = ref('')
+
 const dialog = ref()
 const detail = ref()
 const editing = ref(false)
@@ -632,6 +664,171 @@ async function handleDelete() {
   await finishDiaryChange('日记删除成功')
 }
 
+// 打开修改昵称弹窗
+function openNicknameDialog() {
+
+  // 关闭个人菜单
+  menu.value = false
+
+  // 回填当前昵称
+  newNickname.value = userStore.userInfo?.nickname || ''
+
+  // 清除之前的错误提示
+  nicknameError.value = ''
+
+  // 打开弹窗
+  nicknameDialog.value.showModal()
+}
+
+// 保存修改后的昵称
+async function saveNickname() {
+
+  // 防止重复提交
+  if (nicknameLoading.value) return
+
+  // 去除首尾空白
+  const nickname = newNickname.value.trim()
+
+  // 校验昵称
+  if (!nickname) {
+    nicknameError.value = '昵称不能为空'
+    return
+  }
+
+  if (nickname.length > 20) {
+    nicknameError.value = '昵称不能超过20个字符'
+    return
+  }
+
+  // 判断昵称是否发生变化
+  if (nickname === userStore.userInfo?.nickname) {
+    nicknameError.value = '昵称没有发生变化'
+    return
+  }
+
+  nicknameLoading.value = true
+  nicknameError.value = ''
+
+  try {
+
+    // 调用Pinia中的修改昵称方法
+    await userStore.changeNickname(nickname)
+
+    // 关闭弹窗
+    nicknameDialog.value?.close()
+
+    // 显示成功提示
+    message.value = '昵称修改成功'
+
+    clearTimeout(timer)
+
+    timer = setTimeout(() => {
+      message.value = ''
+    }, 3000)
+
+  } catch (error) {
+
+    nicknameError.value =
+      error.message || '昵称修改失败，请稍后重试'
+
+  } finally {
+
+    nicknameLoading.value = false
+  }
+}
+
+// 清空密码表单
+function resetPasswordForm() {
+  oldPassword.value = ''
+  newPassword.value = ''
+  confirmPassword.value = ''
+  passwordError.value = ''
+}
+
+// 打开修改密码弹窗
+function openPasswordDialog() {
+
+  menu.value = false
+
+  resetPasswordForm()
+
+  passwordDialog.value.showModal()
+}
+
+// 保存新密码
+async function savePassword() {
+
+  // 防止重复提交
+  if (passwordLoading.value) return
+
+  passwordError.value = ''
+
+  // 检查原密码
+  if (!oldPassword.value.trim()) {
+    passwordError.value = '请输入原密码'
+    return
+  }
+
+  // 检查新密码
+  if (!newPassword.value.trim()) {
+    passwordError.value = '请输入新密码'
+    return
+  }
+
+  // 校验密码长度
+  if (
+    newPassword.value.length < 8 ||
+    newPassword.value.length > 64
+  ) {
+    passwordError.value = '新密码长度必须为8到64位'
+    return
+  }
+
+  // 检查新旧密码是否相同
+  if (oldPassword.value === newPassword.value) {
+    passwordError.value = '新密码不能与原密码相同'
+    return
+  }
+
+  // 检查两次输入是否一致
+  if (newPassword.value !== confirmPassword.value) {
+    passwordError.value = '两次输入的新密码不一致'
+    return
+  }
+
+  passwordLoading.value = true
+
+  try {
+
+    // 请求后端修改密码
+    await updatePassword(
+      oldPassword.value,
+      newPassword.value
+    )
+
+    // 关闭弹窗
+    passwordDialog.value?.close()
+
+    // 清除本地登录信息
+    userStore.clearUser()
+
+    // 提示用户重新登录
+    window.alert('密码修改成功，请重新登录')
+
+    // 跳转登录页面
+    await router.replace('/login')
+
+  } catch (error) {
+
+    passwordError.value =
+      error.message || '密码修改失败，请稍后重试'
+
+  } finally {
+
+    passwordLoading.value = false
+  }
+}
+
 // 处理退出登录
 async function handleLogout() {
 
@@ -678,6 +875,20 @@ async function handleLogout() {
 
   <!-- 当前登录用户名 -->
   <small>账号：{{ username }}</small>
+  <!-- 修改昵称 -->
+  <button
+    type="button"
+    @click="openNicknameDialog"
+  >
+    修改昵称
+  </button>
+  <!-- 修改密码 -->
+  <button
+    type="button"
+    @click="openPasswordDialog"
+  >
+    修改密码
+  </button>
 
   <!-- 退出登录 -->
   <button
@@ -989,6 +1200,139 @@ async function handleLogout() {
     </div>
     <p v-if="deleteError" class="delete-error" role="alert">{{ deleteError }}</p>
   </article>
+
+</dialog>
+<!-- 修改昵称弹窗 -->
+<dialog
+  ref="nicknameDialog"
+  class="profile-dialog"
+  aria-labelledby="nickname-title"
+  @cancel="nicknameLoading && $event.preventDefault()"
+>
+
+  <h2 id="nickname-title">修改昵称</h2>
+
+  <form @submit.prevent="saveNickname">
+
+    <label>
+      新昵称
+
+      <input
+        v-model="newNickname"
+        type="text"
+        placeholder="请输入新昵称"
+        maxlength="20"
+        :disabled="nicknameLoading"
+        autofocus
+      />
+    </label>
+
+    <!-- 错误提示 -->
+    <p v-if="nicknameError" role="alert">
+      {{ nicknameError }}
+    </p>
+
+    <!-- 操作按钮 -->
+    <div class="profile-actions">
+
+      <button
+        type="button"
+        :disabled="nicknameLoading"
+        @click="nicknameDialog.close()"
+      >
+        取消
+      </button>
+
+      <button
+        type="submit"
+        :disabled="nicknameLoading"
+      >
+        {{ nicknameLoading ? '保存中…' : '保存修改' }}
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
+
+<!-- 修改密码弹窗 -->
+<dialog
+  ref="passwordDialog"
+  class="profile-dialog"
+  aria-labelledby="password-title"
+  @close="resetPasswordForm"
+  @cancel="passwordLoading && $event.preventDefault()"
+>
+
+  <h2 id="password-title">修改密码</h2>
+
+  <form @submit.prevent="savePassword">
+
+    <label>
+      原密码
+
+      <input
+        v-model="oldPassword"
+        type="password"
+        placeholder="请输入原密码"
+        autocomplete="current-password"
+        :disabled="passwordLoading"
+        autofocus
+      />
+    </label>
+
+    <label>
+      新密码
+
+      <input
+        v-model="newPassword"
+        type="password"
+        placeholder="请输入8到64位新密码"
+        maxlength="64"
+        autocomplete="new-password"
+        :disabled="passwordLoading"
+      />
+    </label>
+
+    <label>
+      确认新密码
+
+      <input
+        v-model="confirmPassword"
+        type="password"
+        placeholder="请再次输入新密码"
+        maxlength="64"
+        autocomplete="new-password"
+        :disabled="passwordLoading"
+      />
+    </label>
+
+    <p v-if="passwordError" role="alert">
+      {{ passwordError }}
+    </p>
+
+    <div class="profile-actions">
+
+      <button
+        type="button"
+        :disabled="passwordLoading"
+        @click="passwordDialog.close()"
+      >
+        取消
+      </button>
+
+      <button
+        type="submit"
+        :disabled="passwordLoading"
+      >
+        {{ passwordLoading ? '修改中…' : '确认修改' }}
+      </button>
+
+    </div>
+
+  </form>
 
 </dialog>
   <div v-if="message" role="status">{{message}}</div>
