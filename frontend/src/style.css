@@ -433,3 +433,96 @@ article p{white-space:pre-wrap}
 @media (prefers-reduced-motion: reduce) {
   .ai-note .ai-spin { animation: none; }
 }
+
+/* 情绪统计页共用的图表布局 */
+.statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 470px), 1fr));
+  gap: 32px;
+  margin-top: 36px;
+}
+.statistics-panel {
+  min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.statistics-panel h2 { margin: 0 0 20px; }
+.statistics-state {
+  min-height: 220px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: #586b62;
+}
+.statistics-state button { color: var(--rust); text-decoration: underline; }
+.mood-breakdown {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) minmax(180px, 240px);
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+.mood-ring { position: relative; width: 100%; aspect-ratio: 1; }
+.mood-ring-chart, .mood-ring-total { position: absolute; inset: 0; }
+.mood-ring-total {
+  pointer-events: none;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--ink);
+}
+.mood-ring-total strong { font: bold 30px/1.25 var(--serif); }
+.mood-legend { margin: 0; padding: 0; list-style: none; }
+.mood-legend li {
+  display: grid;
+  grid-template-columns: 11px 1fr auto 58px;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.mood-legend i { width: 11px; height: 11px; border-radius: 50%; }
+.mood-legend b { text-align: right; color: var(--ink); }
+.factor-chart { width: 100%; min-height: 220px; }
+/* 周报独占一行，生成失败时保留上一次的阅读区。 */
+.weekly-report {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 36px 0 48px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 18px;
+  background: #eef2e9;
+  overflow-wrap: anywhere;
+}
+.weekly-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.weekly-header h2 { margin: 0; color: var(--ink); }
+.weekly-button {
+  min-height: 44px;
+  padding: 9px 22px;
+  border-radius: 24px;
+  color: white;
+  background: var(--ink);
+}
+.weekly-button:enabled:hover { background: #34615a; color: white; }
+.weekly-button:focus-visible { outline: 2px solid var(--rust); outline-offset: 4px; }
+.weekly-button:disabled { opacity: 1; background: #536e65; color: white; cursor: wait; }
+.weekly-description { margin: 12px 0 6px; }
+.weekly-notice, .weekly-disclaimer { color: #526859; font-size: 13px; line-height: 1.8; }
+.weekly-loading, .weekly-error { margin-top: 18px; color: var(--ink); }
+.weekly-error { color: #943d26; }
+.weekly-content { margin-top: 24px; border-top: 1px solid #cdd9cb; line-height: 1.9; }
+.weekly-content h3 { margin: 22px 0 8px; color: var(--ink); font: bold 18px/1.5 var(--serif); }
+.weekly-content p { max-width: 48em; white-space: pre-line; }
+.weekly-content ul { margin: 0; padding-left: 1.3em; }
+.weekly-content li::marker { color: var(--rust); }
+.weekly-disclaimer { margin-top: 20px; }
+@media (max-width: 480px) {
+  .weekly-button { width: 100%; }
+  .weekly-report { margin-top: 24px; }
+}
+.factor-note { margin: 12px 0 0; color: #586b62; font-size: 13px; line-height: 1.7; }
+@media (max-width: 520px) {
+  .mood-breakdown { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .mood-ring { max-width: 210px; margin: auto; }
+}

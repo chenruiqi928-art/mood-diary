@@ -12,6 +12,10 @@ import java.util.List;
 import cn.xinqing.diary.statistics.vo.OverviewVO;
 
 import cn.xinqing.diary.statistics.vo.TrendVO;
+import cn.xinqing.diary.statistics.vo.MoodDistributionVO;
+
+import cn.xinqing.diary.statistics.vo.FactorStatisticsVO;
+import cn.xinqing.diary.statistics.vo.WeeklyStatisticsVO;
 /**
  * 情绪统计数据访问层
  */
@@ -133,5 +137,89 @@ public interface StatisticsMapper {
             @Param("endTime") LocalDateTime endTime
     );
 
+    /**
+     * 统计指定时间范围内各种心情的出现次数
+     */
+    @Select("""
+            SELECT
+                mood_type AS moodType,
+                COUNT(*) AS recordCount
 
+            FROM diary
+
+            WHERE user_id = #{userId}
+            AND record_time >= #{startTime}
+            AND record_time < #{endTime}
+
+            GROUP BY mood_type
+
+            ORDER BY recordCount DESC, mood_type ASC
+            """)
+    List<MoodDistributionVO> selectMoodDistribution(
+            @Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+    /**
+     * 统计指定时间范围内各影响因素的出现次数和平均评分
+     */
+    @Select("""
+            SELECT
+                t.id AS tagId,
+                t.tag_name AS tagName,
+                COUNT(*) AS recordCount,
+                AVG(d.mood_score) AS averageScore
+
+            FROM diary d
+
+            INNER JOIN diary_tag dt
+                ON d.id = dt.diary_id
+
+            INNER JOIN mood_tag t
+                ON dt.tag_id = t.id
+
+            WHERE d.user_id = #{userId}
+            AND d.record_time >= #{startTime}
+            AND d.record_time < #{endTime}
+
+            GROUP BY t.id, t.tag_name, t.sort_order
+
+            ORDER BY recordCount DESC,
+                    t.sort_order ASC,
+                    t.id ASC
+            """)
+    List<FactorStatisticsVO> selectFactorStatistics(
+            @Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+    /**
+     * 查询本周情绪统计数据
+     * 同一天多次记录只计为一个记录日
+     */
+    @Select("""
+            SELECT
+                COUNT(*) AS recordCount,
+
+                COUNT(DISTINCT DATE(record_time)) AS recordDays,
+
+                AVG(mood_score) AS averageScore,
+
+                MAX(mood_score) AS maxScore,
+
+                MIN(mood_score) AS minScore
+
+            FROM diary
+
+            WHERE user_id = #{userId}
+            AND record_time >= #{startTime}
+            AND record_time < #{endTime}
+            """)
+    WeeklyStatisticsVO selectWeeklyStatistics(
+            @Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
 }

@@ -10,6 +10,8 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 
+import cn.xinqing.diary.ai.vo.WeeklyReportVO;
+
 /**
  * AI 分析结果解析器
  * 负责将模型返回的 JSON 转换为 Java 对象
@@ -50,6 +52,46 @@ public class AiResultParser {
 
         } catch (JacksonException e) {
             throw new IllegalStateException("AI 返回的 JSON 格式错误");
+        }
+    }
+    /**
+     * 解析AI情绪周报结果
+     */
+    public WeeklyReportVO parseWeeklyReport(String content) {
+
+        // 检查模型返回内容是否为空
+        if (content == null || content.isBlank()) {
+            throw new IllegalStateException("AI 周报内容为空");
+        }
+
+        try {
+            // 将JSON字符串转换为树形结构
+            JsonNode root = objectMapper.readTree(content);
+
+            // 检查根节点是否为JSON对象
+            if (root == null || !root.isObject()) {
+                throw new IllegalStateException("AI 周报格式错误");
+            }
+
+            // 创建周报返回对象
+            WeeklyReportVO result = new WeeklyReportVO();
+
+            // 读取并校验周报总结
+            result.setSummary(
+                    readText(root, "summary")
+            );
+
+            // 读取并校验行动建议，限制为2到3条
+            result.setSuggestions(
+                    readList(root, "suggestions", 2, 3)
+            );
+
+            return result;
+
+        } catch (JacksonException e) {
+            throw new IllegalStateException(
+                    "AI 周报JSON格式错误"
+            );
         }
     }
 

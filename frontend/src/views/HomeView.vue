@@ -10,6 +10,9 @@ import { useUserStore } from '../stores/user'
 import { useRouter } from 'vue-router'
 import { getDiaryPage, getDiaryDetail, deleteDiary } from '../api/diary'
 import { getCalendar, getOverview, getTrend } from '../api/statistics'
+import MoodDistribution from '../components/MoodDistribution.vue'
+import FactorStatistics from '../components/FactorStatistics.vue'
+import WeeklyReport from '../components/WeeklyReport.vue'
 
 const nav = ['今日','我的日记','心情日历','情绪统计']
 const tab = ref(0)
@@ -740,6 +743,11 @@ async function handleLogout() {
         <Trend v-else :data="trendData" :days="trendDays"/>
         <div class="summary">累计记录 <b>{{total}} 次</b>　 本月平均 <b>{{monthAvg}} 分</b></div>
       </section>
+        <div v-if="tab === 3" class="statistics-grid">
+          <MoodDistribution :days="trendDays" />
+          <FactorStatistics :days="trendDays" />
+        </div>
+        <WeeklyReport v-if="tab === 3" />
       <section class="recent" v-if="tab!==3">
         <div class="row">
           <h2>{{['最近日记','我的日记',selected][tab]}}</h2>

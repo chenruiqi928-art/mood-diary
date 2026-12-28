@@ -23,6 +23,9 @@ import cn.xinqing.diary.common.PageVO;
 import java.time.ZoneId;
 import cn.xinqing.diary.statistics.vo.TrendVO;
 
+import cn.xinqing.diary.statistics.vo.MoodDistributionVO;
+import cn.xinqing.diary.statistics.vo.FactorStatisticsVO;
+
 /**
  * 情绪统计业务层
  */
@@ -36,6 +39,37 @@ public class StatisticsService {
     // 统一使用东八区时间
     private static final ZoneId ZONE_ID =
             ZoneId.of("Asia/Shanghai");
+
+        /**
+         * 统计时间范围
+         * 统一采用左闭右开区间
+         */
+        private record DateRange(
+                LocalDateTime startTime,
+                LocalDateTime endTime
+        ) {
+        }
+
+
+        /**
+         * 计算最近指定天数的统计范围
+         * 包含今天，统一使用东八区时间
+         */
+        private DateRange getDateRange(int days) {
+
+        LocalDate today = LocalDate.now(ZONE_ID);
+
+        // 统计开始日期的零点
+        LocalDateTime startTime =
+                today.minusDays(days - 1).atStartOfDay();
+
+        // 明天零点
+        LocalDateTime endTime =
+                today.plusDays(1).atStartOfDay();
+
+        return new DateRange(startTime, endTime);
+        }
+
 
     /**
      * 获取指定月份的心情日历
@@ -166,23 +200,17 @@ public class StatisticsService {
      */
     public List<TrendVO> getTrend(Long userId, int days) {
 
-        // 获取东八区今天的日期
-        LocalDate today = LocalDate.now(ZONE_ID);
+        // 获取统一的统计时间范围
+        DateRange range = getDateRange(days);
 
-        // 计算统计开始日期，包含今天
-        LocalDate startDate = today.minusDays(days - 1);
-
-        // 开始日期的零点
-        LocalDateTime startTime = startDate.atStartOfDay();
-
-        // 明天零点作为查询结束时间
-        LocalDateTime endTime = today.plusDays(1).atStartOfDay();
+        // 获取开始日期，用于后续补齐空日期
+        LocalDate startDate = range.startTime().toLocalDate();
 
         // 查询数据库中的每日平均评分
         List<TrendVO> records = statisticsMapper.selectTrend(
                 userId,
-                startTime,
-                endTime
+                range.startTime(),
+                range.endTime()
         );
 
         // 按日期建立索引
@@ -224,5 +252,65 @@ public class StatisticsService {
         return result;
     }
 
+
+
+        /**
+         * 获取心情分布统计
+         *
+         * @param userId 当前用户ID
+         * @param days 统计天数
+         */
+        public List<MoodDistributionVO> getMoodDistribution(
+                Long userId,
+                int days
+        ) {
+
+        // 获取统一的统计时间范围
+        DateRange range = getDateRange(days);
+
+        // 查询各种心情出现的次数
+        return statisticsMapper.selectMoodDistribution(
+                userId,
+                range.startTime(),
+                range.endTime()
+        );
+        }
+
+        /**
+         * 获取影响因素统计
+         *
+         * @param userId 当前用户ID
+         * @param days 统计天数
+         */
+        public List<FactorStatisticsVO> getFactorStatistics(
+                Long userId,
+                int days
+        ) {
+
+        // 获取统一的统计时间范围
+        DateRange range = getDateRange(days);
+
+        // 查询各标签出现次数和关联平均评分
+        List<FactorStatisticsVO> records =
+                statisticsMapper.selectFactorStatistics(
+                        userId,
+                        range.startTime(),
+                        range.endTime()
+                );
+
+        // 平均评分四舍五入，保留一位小数
+        for (FactorStatisticsVO record : records) {
+
+                record.setAverageScore(
+                        record.getAverageScore()
+                                .setScale(1, RoundingMode.HALF_UP)
+                );
+        }
+
+        return records;
+        }
+
+
+       
 
 }
