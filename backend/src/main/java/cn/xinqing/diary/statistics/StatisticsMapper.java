@@ -19,6 +19,10 @@ import cn.xinqing.diary.statistics.vo.WeeklyStatisticsVO;
 
 import java.time.LocalDate;
 
+import cn.xinqing.diary.statistics.vo.DayTypeStatisticsVO;
+
+import cn.xinqing.diary.statistics.vo.TagInsightVO;
+
 /**
  * 情绪统计数据访问层
  */
@@ -244,4 +248,96 @@ public interface StatisticsMapper {
             @Param("userId") Long userId,
             @Param("endTime") LocalDateTime endTime
     );
-    }
+
+
+    /**
+     * 分别统计工作日和周末的情绪数据
+     * 按自然星期划分，不考虑法定节假日及调休
+     */
+    @Select("""
+            SELECT
+                CASE
+                    WHEN WEEKDAY(record_time) IN (5, 6)
+                        THEN 'WEEKEND'
+                    ELSE 'WEEKDAY'
+                END AS dayType,
+
+                COUNT(*) AS recordCount,
+
+                COUNT(DISTINCT DATE(record_time)) AS recordDays,
+
+                AVG(mood_score) AS averageScore
+
+            FROM diary
+
+            WHERE user_id = #{userId}
+            AND record_time >= #{startTime}
+            AND record_time < #{endTime}
+
+            GROUP BY dayType
+            """)
+    List<DayTypeStatisticsVO> selectDayTypeStatistics(
+            @Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+
+
+
+    /**
+     * 统计不同标签与心情评分之间的关联
+     * 每个标签分别比较选中组和未选中组
+     */
+    @Select("""
+            SELECT
+                t.tag_name AS tagName,
+
+                COUNT(dt.tag_id) AS taggedCount,
+
+                COUNT(*) - COUNT(dt.tag_id) AS untaggedCount,
+
+                COUNT(DISTINCT CASE
+                    WHEN dt.tag_id IS NOT NULL
+                    THEN DATE(d.record_time)
+                END) AS taggedDays,
+
+                COUNT(DISTINCT CASE
+                    WHEN dt.tag_id IS NULL
+                    THEN DATE(d.record_time)
+                END) AS untaggedDays,
+
+                AVG(CASE
+                    WHEN dt.tag_id IS NOT NULL
+                    THEN d.mood_score
+                END) AS taggedAverage,
+
+                AVG(CASE
+                    WHEN dt.tag_id IS NULL
+                    THEN d.mood_score
+                END) AS untaggedAverage
+
+            FROM diary d
+
+            CROSS JOIN mood_tag t
+
+            LEFT JOIN diary_tag dt
+                ON dt.diary_id = d.id
+                AND dt.tag_id = t.id
+
+            WHERE d.user_id = #{userId}
+            AND d.record_time >= #{startTime}
+            AND d.record_time < #{endTime}
+
+            GROUP BY t.id, t.tag_name
+
+            HAVING COUNT(dt.tag_id) > 0
+            AND COUNT(dt.tag_id) < COUNT(*)
+
+            ORDER BY taggedCount DESC, t.id ASC
+            """)
+    List<TagInsightVO> selectTagInsights(
+            @Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
+    );
+}

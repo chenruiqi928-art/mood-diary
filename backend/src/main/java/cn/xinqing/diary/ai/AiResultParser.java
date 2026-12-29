@@ -12,6 +12,8 @@ import java.util.List;
 
 import cn.xinqing.diary.ai.vo.WeeklyReportVO;
 
+import cn.xinqing.diary.ai.vo.MoodInsightVO;
+
 /**
  * AI 分析结果解析器
  * 负责将模型返回的 JSON 转换为 Java 对象
@@ -91,6 +93,49 @@ public class AiResultParser {
         } catch (JacksonException e) {
             throw new IllegalStateException(
                     "AI 周报JSON格式错误"
+            );
+        }
+    }
+
+    /**
+     * 解析AI情绪规律洞察结果
+     */
+    public MoodInsightVO parseMoodInsight(String content) {
+
+        if (content == null || content.isBlank()) {
+            throw new IllegalStateException("AI洞察内容为空");
+        }
+
+        try {
+            // 将模型返回的JSON转换为树形结构
+            JsonNode root = objectMapper.readTree(content);
+
+            if (root == null || !root.isObject()) {
+                throw new IllegalStateException("AI洞察格式错误");
+            }
+
+            MoodInsightVO result = new MoodInsightVO();
+
+            // 读取整体情绪总结
+            result.setSummary(
+                    readText(root, "summary")
+            );
+
+            // 情绪规律限制为1至3条
+            result.setPatterns(
+                    readList(root, "patterns", 1, 3)
+            );
+
+            // 行动建议限制为2至3条
+            result.setSuggestions(
+                    readList(root, "suggestions", 2, 3)
+            );
+
+            return result;
+
+        } catch (JacksonException e) {
+            throw new IllegalStateException(
+                    "AI洞察JSON格式错误"
             );
         }
     }

@@ -82,3 +82,10 @@ export function getYearlyHeatmap(year) {
 export function getRecordStreak() {
   return request.get('/statistics/streak')
 }
+
+// 生成近30天的AI情绪规律洞察
+export function generateMoodInsight() {
+  return request.post('/statistics/insight', null, {
+    timeout: 45000
+  })
+}

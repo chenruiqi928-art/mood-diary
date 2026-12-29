@@ -13,6 +13,7 @@ import { getCalendar, getOverview, getTrend } from '../api/statistics'
 import MoodDistribution from '../components/MoodDistribution.vue'
 import FactorStatistics from '../components/FactorStatistics.vue'
 import WeeklyReport from '../components/WeeklyReport.vue'
+import MoodInsight from '../components/MoodInsight.vue'
 import YearlyHeatmap from '../components/YearlyHeatmap.vue'
 import { updatePassword } from '../api/user'
 
@@ -979,6 +980,9 @@ async function handleLogout() {
           <MoodDistribution :days="trendDays" />
           <FactorStatistics :days="trendDays" />
         </div>
+        <!-- AI情绪规律洞察 -->
+        <MoodInsight v-if="tab === 3" />
+        <!-- AI情绪周报 -->
         <WeeklyReport v-if="tab === 3" />
       <section class="recent" v-if="tab!==3">
         <div class="row">
