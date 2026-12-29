@@ -21,6 +21,8 @@ import cn.xinqing.diary.statistics.vo.TrendVO;
 import cn.xinqing.diary.statistics.vo.MoodDistributionVO;
 import cn.xinqing.diary.statistics.vo.FactorStatisticsVO;
 
+import cn.xinqing.diary.statistics.vo.RecordStreakVO;
+
 /**
  * 情绪统计控制层
  */
@@ -170,6 +172,54 @@ public class StatisticsController {
 
                 // 查询影响因素统计
                 List<FactorStatisticsVO> result = statisticsService.getFactorStatistics(userId, days);
+
+                return ResponseEntity.ok(Result.success(result));
+        }
+
+        /**
+         * 获取年度情绪热力图
+         *
+         * @param jwt  当前用户登录凭证
+         * @param year 查询年份
+         * @return 年度每日情绪统计
+         */
+        @GetMapping("/heatmap")
+        public ResponseEntity<Result<List<CalendarDayVO>>> getYearlyHeatmap(
+                        @AuthenticationPrincipal Jwt jwt,
+                        @RequestParam("year") int year) {
+
+                // 从登录凭证获取当前用户ID，防止越权查询
+                Long userId = Long.valueOf(jwt.getSubject());
+
+                // 校验年份范围
+                if (year < 1000 || year > 9998) {
+                        return ResponseEntity.badRequest()
+                                        .body(Result.error(
+                                                        400,
+                                                        "年份超出查询范围"));
+                }
+
+                // 调用业务层获取年度热力图数据
+                List<CalendarDayVO> result = statisticsService.getYearlyHeatmap(
+                                userId,
+                                year);
+
+                return ResponseEntity.ok(Result.success(result));
+        }
+
+        /**
+         * 获取用户连续记录统计
+         * 包括当前连续天数、历史最长连续天数和累计记录天数
+         */
+        @GetMapping("/streak")
+        public ResponseEntity<Result<RecordStreakVO>> getRecordStreak(
+                        @AuthenticationPrincipal Jwt jwt) {
+
+                // 获取当前登录用户ID
+                Long userId = Long.valueOf(jwt.getSubject());
+
+                // 查询用户连续记录统计
+                RecordStreakVO result = statisticsService.getRecordStreak(userId);
 
                 return ResponseEntity.ok(Result.success(result));
         }

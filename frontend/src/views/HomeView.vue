@@ -13,6 +13,7 @@ import { getCalendar, getOverview, getTrend } from '../api/statistics'
 import MoodDistribution from '../components/MoodDistribution.vue'
 import FactorStatistics from '../components/FactorStatistics.vue'
 import WeeklyReport from '../components/WeeklyReport.vue'
+import YearlyHeatmap from '../components/YearlyHeatmap.vue'
 import { updatePassword } from '../api/user'
 
 const nav = ['今日','我的日记','心情日历','情绪统计']
@@ -154,6 +155,21 @@ const days = ref(7)
 const trendDays = computed(() => tab.value === 0 ? 7 : days.value)
 const selected = ref(today)
 const month = ref(today.slice(0,7))
+/**
+ * 点击年度热力图中的日期
+ * 跳转至心情日历，并展示当天的日记
+ */
+function openHeatmapDate(date) {
+
+  // 切换日历月份
+  month.value = date.slice(0, 7)
+
+  // 选中目标日期
+  selected.value = date
+
+  // 切换到心情日历页面
+  tab.value = 2
+}
 // 当前月份的心情统计数据
 const calendarData = ref({})
 
@@ -937,6 +953,11 @@ async function handleLogout() {
       </div>
     </section>
     <div class="sections">
+      <!-- 年度情绪热力图 -->
+      <YearlyHeatmap
+        v-if="tab === 3"
+        @select-date="openHeatmapDate"
+      />
       <section class="trend" v-if="tab===0||tab===3">
         <div class="row">
           <h2>情绪趋势</h2>

@@ -26,6 +26,8 @@ import cn.xinqing.diary.statistics.vo.TrendVO;
 import cn.xinqing.diary.statistics.vo.MoodDistributionVO;
 import cn.xinqing.diary.statistics.vo.FactorStatisticsVO;
 
+import cn.xinqing.diary.statistics.vo.RecordStreakVO;
+
 /**
  * 情绪统计业务层
  */
@@ -309,6 +311,125 @@ public class StatisticsService {
 
         return records;
         }
+
+
+        /**
+         * 获取指定年份的情绪热力图数据
+         *
+         * @param userId 当前登录用户ID
+         * @param year 查询年份
+         * @return 有记录日期的每日心情统计
+         */
+        public List<CalendarDayVO> getYearlyHeatmap(
+                Long userId,
+                int year
+        ) {
+
+        // 限制年份范围，确保下一年仍在数据库支持范围内
+        if (year < 1000 || year > 9998) {
+                throw new IllegalArgumentException("年份超出查询范围");
+        }
+
+        // 获取当年1月1日零点
+        LocalDateTime startTime =
+                LocalDate.of(year, 1, 1).atStartOfDay();
+
+        // 获取下一年1月1日零点
+        LocalDateTime endTime =
+                startTime.plusYears(1);
+
+        // 复用心情日历的每日统计查询
+        List<CalendarDayVO> records =
+                statisticsMapper.selectCalendar(
+                        userId,
+                        startTime,
+                        endTime
+                );
+
+        // 每日平均评分保留一位小数
+        for (CalendarDayVO record : records) {
+
+                record.setAverageScore(
+                        record.getAverageScore()
+                                .setScale(1, RoundingMode.HALF_UP)
+                );
+        }
+
+        // 无记录日期由前端统一显示为灰色
+        return records;
+        }
+
+
+        /**
+         * 获取用户连续记录统计
+         * 包括当前连续天数、历史最长连续天数和累计记录天数
+         */
+        public RecordStreakVO getRecordStreak(Long userId) {
+
+        // 获取东八区当前日期
+        LocalDate today = LocalDate.now(ZONE_ID);
+
+        // 查询截至今天的全部记录日期
+        List<LocalDate> dates =
+                statisticsMapper.selectRecordDates(
+                        userId,
+                        today.plusDays(1).atStartOfDay()
+                );
+
+        RecordStreakVO result = new RecordStreakVO();
+
+        // 去重后的日期数量就是累计记录天数
+        result.setTotalDays(dates.size());
+
+        // 没有记录时，三个指标均为0
+        if (dates.isEmpty()) {
+                return result;
+        }
+
+        // 当前连续区间长度
+        int streak = 1;
+
+        // 历史最长连续区间长度
+        int longestStreak = 1;
+
+        // 从第二个日期开始，与前一天进行比较
+        for (int i = 1; i < dates.size(); i++) {
+
+                LocalDate previous = dates.get(i - 1);
+                LocalDate current = dates.get(i);
+
+                // 相邻日期连续，累计天数
+                if (current.equals(previous.plusDays(1))) {
+                streak++;
+                } else {
+                // 日期中断，重新开始计算
+                streak = 1;
+                }
+
+                // 更新历史最长连续记录天数
+                longestStreak = Math.max(longestStreak, streak);
+        }
+
+        // 获取最近一次记录日期
+        LocalDate lastDate = dates.get(dates.size() - 1);
+
+        // 今天或昨天有记录，连续状态仍然有效
+        if (lastDate.equals(today)
+                || lastDate.equals(today.minusDays(1))) {
+
+                result.setCurrentStreak(streak);
+
+        } else {
+
+                // 昨天和今天都没有记录，连续状态中断
+                result.setCurrentStreak(0);
+        }
+
+        result.setLongestStreak(longestStreak);
+
+        return result;
+        }
+
 
 
        

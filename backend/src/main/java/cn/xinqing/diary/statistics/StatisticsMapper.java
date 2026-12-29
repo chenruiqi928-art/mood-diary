@@ -16,6 +16,9 @@ import cn.xinqing.diary.statistics.vo.MoodDistributionVO;
 
 import cn.xinqing.diary.statistics.vo.FactorStatisticsVO;
 import cn.xinqing.diary.statistics.vo.WeeklyStatisticsVO;
+
+import java.time.LocalDate;
+
 /**
  * 情绪统计数据访问层
  */
@@ -222,4 +225,23 @@ public interface StatisticsMapper {
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime
     );
-}
+
+
+
+    /**
+     * 查询用户所有有记录的日期
+     * 同一天多次记录只保留一个日期
+     * 按日期升序排列，便于计算连续记录天数
+     */
+    @Select("""
+            SELECT DISTINCT DATE(record_time) AS recordDate
+            FROM diary
+            WHERE user_id = #{userId}
+            AND record_time < #{endTime}
+            ORDER BY recordDate ASC
+            """)
+    List<LocalDate> selectRecordDates(
+            @Param("userId") Long userId,
+            @Param("endTime") LocalDateTime endTime
+    );
+    }

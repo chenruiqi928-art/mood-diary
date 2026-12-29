@@ -68,3 +68,17 @@ export function getWeeklyReportDetail(id) {
 export function deleteWeeklyReport(id) {
   return request.delete(`/reports/${id}`)
 }
+
+// 查询指定年份的情绪热力图数据
+export function getYearlyHeatmap(year) {
+  return request.get('/statistics/heatmap', {
+    params: {
+      year
+    }
+  })
+}
+
+// 查询用户连续记录统计
+export function getRecordStreak() {
+  return request.get('/statistics/streak')
+}
