@@ -58,3 +58,41 @@ CREATE TABLE ai_analysis (
     FOREIGN KEY (diary_id) REFERENCES diary(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- AI 情绪周报表
+-- 每个用户每周只保存一份周报
+CREATE TABLE weekly_report (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+
+    -- 所属用户
+    user_id BIGINT NOT NULL,
+
+    -- 周期范围：周一至周日
+    week_start DATE NOT NULL,
+    week_end DATE NOT NULL,
+
+    -- 本次统计的截止时间
+    statistics_end_time DATETIME(6) NOT NULL,
+
+    -- 统计数据快照
+    record_count BIGINT NOT NULL,
+    record_days INT NOT NULL,
+    avg_score DECIMAL(4,2) NOT NULL,
+
+    -- AI 生成的情绪总结及行动建议
+    summary TEXT NOT NULL,
+    suggestions JSON NOT NULL,
+
+    -- 创建时间与更新时间
+    create_time DATETIME(6) NOT NULL
+        DEFAULT CURRENT_TIMESTAMP(6),
+
+    update_time DATETIME(6) NOT NULL
+        DEFAULT CURRENT_TIMESTAMP(6)
+        ON UPDATE CURRENT_TIMESTAMP(6),
+
+    -- 保证同一个用户每周只有一份周报
+    UNIQUE KEY uk_user_week (user_id, week_start),
+
+    -- 关联用户表
+    FOREIGN KEY (user_id) REFERENCES sys_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

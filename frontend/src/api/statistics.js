@@ -46,3 +46,25 @@ export function generateWeeklyReport() {
     timeout: 45000
   })
 }
+
+// 查询当前用户本周已保存的AI情绪周报
+export function getWeeklyReport() {
+  return request.get('/reports/weekly')
+}
+
+// 分页查询历史周报
+export function getWeeklyReportHistory(page = 1, pageSize = 5) {
+  return request.get('/reports/history', {
+    params: { page, pageSize }
+  })
+}
+
+// 查询周报详情
+export function getWeeklyReportDetail(id) {
+  return request.get(`/reports/${id}`)
+}
+
+// 删除指定周报
+export function deleteWeeklyReport(id) {
+  return request.delete(`/reports/${id}`)
+}

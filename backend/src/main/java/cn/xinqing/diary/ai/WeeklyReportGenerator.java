@@ -57,8 +57,19 @@ public class WeeklyReportGenerator {
                     content
             );
 
-            // 解析并校验模型返回结果
-            return aiResultParser.parseWeeklyReport(response);
+                // 解析并校验模型返回结果
+                WeeklyReportVO result =
+                        aiResultParser.parseWeeklyReport(response);
+
+                // AI生成成功后保存周报
+                weeklyReportService.saveWeeklyReport(
+                        userId,
+                        data,
+                        result
+                );
+
+                // 返回周报给前端
+                return result;
 
         } finally {
             // 无论成功还是失败，都解除生成限制
