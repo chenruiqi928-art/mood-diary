@@ -20,12 +20,10 @@ public class MybatisPlusConfig {
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
 
         // 创建 MyBatis-Plus 拦截器
-        MybatisPlusInterceptor interceptor =
-                new MybatisPlusInterceptor();
+        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
 
         // 创建 MySQL 分页插件
-        PaginationInnerInterceptor pagination =
-                new PaginationInnerInterceptor(DbType.MYSQL);
+        PaginationInnerInterceptor pagination = new PaginationInnerInterceptor(DbType.MYSQL);
 
         // 限制单页最大查询数量
         pagination.setMaxLimit(100L);

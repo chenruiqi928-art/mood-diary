@@ -1,10 +1,10 @@
 package cn.xinqing.diary.statistics.vo;
 
-import lombok.Getter;
-import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
+
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 心情日历每日统计结果

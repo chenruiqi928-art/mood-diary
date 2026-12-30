@@ -1,6 +1,7 @@
 package cn.xinqing.diary.record;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import lombok.Getter;
 import lombok.Setter;
 

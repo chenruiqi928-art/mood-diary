@@ -1,9 +1,9 @@
 package cn.xinqing.diary.ai.vo;
 
+import java.util.List;
+
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.List;
 
 /**
  * AI情绪分析结果返回对象

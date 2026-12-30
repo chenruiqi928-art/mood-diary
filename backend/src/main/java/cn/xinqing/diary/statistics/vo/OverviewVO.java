@@ -1,12 +1,12 @@
 package cn.xinqing.diary.statistics.vo;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import cn.xinqing.diary.record.vo.DiaryListVO;
 
 import lombok.Getter;
 import lombok.Setter;
-
-import java.math.BigDecimal;
-import java.util.List;
 
 /**
  * 首页统计概览返回对象

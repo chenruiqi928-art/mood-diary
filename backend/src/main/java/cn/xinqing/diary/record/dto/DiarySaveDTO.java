@@ -1,11 +1,12 @@
 package cn.xinqing.diary.record.dto;
 
-import jakarta.validation.constraints.*;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.util.List;
+
+import jakarta.validation.constraints.*;
+
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 日记保存请求对象
@@ -24,10 +25,7 @@ public class DiarySaveDTO {
 
     // 心情类型
     @NotBlank(message = "请选择心情")
-    @Pattern(
-        regexp = "开心|平静|兴奋|难过|焦虑|生气|疲惫|迷茫",
-        message = "心情类型不正确"
-    )
+    @Pattern(regexp = "开心|平静|兴奋|难过|焦虑|生气|疲惫|迷茫", message = "心情类型不正确")
     private String moodType;
 
     // 心情评分，只允许1到10的整数
@@ -45,11 +43,7 @@ public class DiarySaveDTO {
     private BigDecimal recordType;
 
     // 影响因素标签ID集合，允许不选择
-    private List<
-        @NotNull(message = "标签ID不能为空")
-        @Positive(message = "标签ID必须为正数")
-        Long
-    > tagIds;
+    private List<@NotNull(message = "标签ID不能为空") @Positive(message = "标签ID必须为正数") Long> tagIds;
 
     /**
      * 校验正文与记录类型是否匹配

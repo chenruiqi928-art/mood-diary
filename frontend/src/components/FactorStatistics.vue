@@ -21,6 +21,7 @@ const rows = ref([])
 const loading = ref(false)
 const error = ref('')
 
+// 切换 7 天和 30 天时，只允许最新请求更新图表和加载状态。
 let requestId = 0
 
 // 查询影响因素统计数据
@@ -48,11 +49,7 @@ async function loadFactors() {
 }
 
 // 监听统计范围变化
-watch(
-  () => props.days,
-  loadFactors,
-  { immediate: true }
-)
+watch(() => props.days, loadFactors, { immediate: true })
 
 // 绘制横向柱状图
 watch(
@@ -97,7 +94,7 @@ watch(
       yAxis: {
         type: 'category',
         inverse: true,
-        data: items.map(item => item.tagName),
+        data: items.map((item) => item.tagName),
         axisLine: {
           show: false
         },
@@ -115,7 +112,7 @@ watch(
           type: 'bar',
           barMaxWidth: 20,
 
-          data: items.map(item => item.recordCount),
+          data: items.map((item) => item.recordCount),
 
           itemStyle: {
             color: '#86aa91',
@@ -153,20 +150,14 @@ watch(
   <section class="statistics-panel">
     <h2>影响因素</h2>
 
-    <div v-if="loading" class="statistics-state">
-      正在加载影响因素…
-    </div>
+    <div v-if="loading" class="statistics-state">正在加载影响因素…</div>
 
     <div v-else-if="error" class="statistics-state">
       <p>{{ error }}</p>
-      <button type="button" @click="loadFactors">
-        重新加载
-      </button>
+      <button type="button" @click="loadFactors">重新加载</button>
     </div>
 
-    <div v-else-if="!rows.length" class="statistics-state">
-      近 {{ days }} 天暂无影响因素记录
-    </div>
+    <div v-else-if="!rows.length" class="statistics-state">近 {{ days }} 天暂无影响因素记录</div>
 
     <template v-else>
       <div
@@ -175,9 +166,7 @@ watch(
         :style="{ height: `${Math.max(240, rows.length * 36 + 40)}px` }"
       ></div>
 
-      <p class="factor-note">
-        每条记录可选择多个标签，统计结果仅反映标签出现频次。
-      </p>
+      <p class="factor-note">每条记录可选择多个标签，统计结果仅反映标签出现频次。</p>
     </template>
   </section>
 </template>

@@ -8,7 +8,6 @@ import AdminView from '../views/AdminView.vue'
 
 // 路由配置
 const routes = [
-
   // 系统首页
   {
     path: '/',
@@ -59,7 +58,6 @@ const router = createRouter({
 
 // 全局前置路由守卫
 router.beforeEach((to) => {
-
   const userStore = useUserStore()
 
   // 未登录用户访问受保护页面，跳转登录页
@@ -72,11 +70,13 @@ router.beforeEach((to) => {
     return '/'
   }
 
+  // 管理员没有私人日记权限，直接访问首页时也应进入后台。
+  if (to.name === 'home' && userStore.isAdmin) {
+    return { name: 'admin', replace: true }
+  }
+
   // 已登录用户访问登录或注册页面
-  if (
-    userStore.isLoggedIn &&
-    (to.path === '/login' || to.path === '/register')
-  ) {
+  if (userStore.isLoggedIn && (to.path === '/login' || to.path === '/register')) {
     return userStore.isAdmin ? '/admin/users' : '/'
   }
 

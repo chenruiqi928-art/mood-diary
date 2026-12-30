@@ -25,14 +25,18 @@ const error = ref('')
 
 // 与八种心情对应的颜色
 const colors = [
-  '#f7c566', '#b4ccaf', '#efaa75', '#a8bed2',
-  '#c6b8cf', '#e39076', '#c6c7bd', '#abc8c7'
+  '#f7c566',
+  '#b4ccaf',
+  '#efaa75',
+  '#a8bed2',
+  '#c6b8cf',
+  '#e39076',
+  '#c6c7bd',
+  '#abc8c7'
 ]
 
-// 计算记录总数
-const total = computed(() =>
-  rows.value.reduce((sum, item) => sum + item.value, 0)
-)
+// 每条记录只有一种心情，因此可以累加各分类的次数作为占比分母。
+const total = computed(() => rows.value.reduce((sum, item) => sum + item.value, 0))
 
 let requestId = 0
 
@@ -49,7 +53,7 @@ async function loadDistribution() {
     // 防止旧请求覆盖最新数据
     if (id !== requestId) return
 
-    rows.value = result.data.map(item => ({
+    rows.value = result.data.map((item) => ({
       name: item.moodType,
       value: item.recordCount,
       itemStyle: {
@@ -68,11 +72,7 @@ async function loadDistribution() {
 }
 
 // 首次进入页面及切换统计范围时加载数据
-watch(
-  () => props.days,
-  loadDistribution,
-  { immediate: true }
-)
+watch(() => props.days, loadDistribution, { immediate: true })
 
 // 等待页面元素渲染完成后绘制环形图
 watch(
@@ -126,20 +126,14 @@ watch(
   <section class="statistics-panel">
     <h2>心情分布</h2>
 
-    <div v-if="loading" class="statistics-state">
-      正在加载心情分布…
-    </div>
+    <div v-if="loading" class="statistics-state">正在加载心情分布…</div>
 
     <div v-else-if="error" class="statistics-state">
       <p>{{ error }}</p>
-      <button type="button" @click="loadDistribution">
-        重新加载
-      </button>
+      <button type="button" @click="loadDistribution">重新加载</button>
     </div>
 
-    <div v-else-if="!total" class="statistics-state">
-      近 {{ days }} 天暂无心情记录
-    </div>
+    <div v-else-if="!total" class="statistics-state">近 {{ days }} 天暂无心情记录</div>
 
     <div v-else class="mood-breakdown">
       <div class="mood-ring">
@@ -159,7 +153,7 @@ watch(
 
           <small>{{ item.value }} 次</small>
 
-          <b>{{ (item.value * 100 / total).toFixed(1) }}%</b>
+          <b>{{ ((item.value * 100) / total).toFixed(1) }}%</b>
         </li>
       </ul>
     </div>

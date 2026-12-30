@@ -1,5 +1,7 @@
 package cn.xinqing.diary.record.dto;
 
+import java.time.LocalDate;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -10,8 +12,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import org.springframework.format.annotation.DateTimeFormat;
-
-import java.time.LocalDate;
 
 /**
  * 日记列表查询参数
@@ -41,10 +41,7 @@ public class DiaryQueryDTO {
     private LocalDate date;
 
     // 按心情类型筛选
-    @Pattern(
-        regexp = "开心|平静|兴奋|难过|焦虑|生气|疲惫|迷茫",
-        message = "心情类型不正确"
-    )
+    @Pattern(regexp = "开心|平静|兴奋|难过|焦虑|生气|疲惫|迷茫", message = "心情类型不正确")
     private String moodType;
 
     // 是否只查询已收藏的日记

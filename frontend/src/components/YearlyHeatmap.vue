@@ -2,31 +2,17 @@
 import { ref, onMounted, watch } from 'vue'
 import { init, use } from 'echarts/core'
 import { HeatmapChart } from 'echarts/charts'
-import {
-  CalendarComponent,
-  TooltipComponent,
-  VisualMapComponent
-} from 'echarts/components'
+import { CalendarComponent, TooltipComponent, VisualMapComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { dayKey } from '../preview'
-import {
-  getYearlyHeatmap,
-  getRecordStreak
-} from '../api/statistics'
+import { getYearlyHeatmap, getRecordStreak } from '../api/statistics'
 
 // 按需注册年度热力图所需组件
-use([
-  HeatmapChart,
-  CalendarComponent,
-  TooltipComponent,
-  VisualMapComponent,
-  CanvasRenderer
-])
+use([HeatmapChart, CalendarComponent, TooltipComponent, VisualMapComponent, CanvasRenderer])
 
 // 热力图容器
 const chartEl = ref(null)
-
 
 // 点击热力图日期时通知父组件
 const emit = defineEmits(['select-date'])
@@ -142,20 +128,14 @@ onMounted(() => {
 watch(
   [chartEl, heatmapData, selectedYear],
   ([el, records, year], _, onCleanup) => {
-
     if (!el) return
 
     const chart = init(el)
 
     // 转换为 ECharts 热力图数据格式
-    const data = records.map(item => [
-      item.date,
-      item.averageScore,
-      item.recordCount
-    ])
+    const data = records.map((item) => [item.date, item.averageScore, item.recordCount])
 
     chart.setOption({
-
       // 关闭动画，避免年份切换时闪烁
       animation: false,
 
@@ -214,10 +194,7 @@ watch(
         // 星期标签
         dayLabel: {
           firstDay: 1,
-          nameMap: [
-            '日', '一', '二', '三',
-            '四', '五', '六'
-          ],
+          nameMap: ['日', '一', '二', '三', '四', '五', '六'],
           color: '#799087',
           fontSize: 12
         },
@@ -225,9 +202,18 @@ watch(
         // 月份标签
         monthLabel: {
           nameMap: [
-            '1月', '2月', '3月', '4月',
-            '5月', '6月', '7月', '8月',
-            '9月', '10月', '11月', '12月'
+            '1月',
+            '2月',
+            '3月',
+            '4月',
+            '5月',
+            '6月',
+            '7月',
+            '8月',
+            '9月',
+            '10月',
+            '11月',
+            '12月'
           ],
           color: '#668078',
           fontSize: 12
@@ -270,7 +256,7 @@ watch(
     })
 
     // 点击有记录的日期，通知父组件打开日历
-    chart.on('click', params => {
+    chart.on('click', (params) => {
       emit('select-date', params.value[0])
     })
 
@@ -282,6 +268,7 @@ watch(
     observer.observe(el)
 
     // 组件销毁或重新绘制时释放资源
+    // 年份或容器变化时释放旧图表及尺寸监听，防止重复绑定点击事件。
     onCleanup(() => {
       observer.disconnect()
       chart.dispose()
@@ -293,7 +280,6 @@ watch(
 
 <template>
   <section class="yearly-heatmap">
-
     <!-- 标题与年份切换 -->
     <div class="heatmap-header">
       <div>
@@ -325,19 +311,14 @@ watch(
     </div>
 
     <!-- 连续记录统计 -->
-    <div v-if="streakLoading" class="heatmap-state">
-      正在加载记录统计…
-    </div>
+    <div v-if="streakLoading" class="heatmap-state">正在加载记录统计…</div>
 
     <div v-else-if="streakError" class="heatmap-state">
       <p>{{ streakError }}</p>
-      <button type="button" @click="loadStreak">
-        重新加载
-      </button>
+      <button type="button" @click="loadStreak">重新加载</button>
     </div>
 
     <div v-else class="streak-grid">
-
       <div class="streak-item">
         <span>当前连续记录</span>
         <div>
@@ -361,43 +342,30 @@ watch(
           <small>天</small>
         </div>
       </div>
-
     </div>
 
     <!-- 年度热力图 -->
-    <div v-if="loading" class="heatmap-state" role="status">
-      正在加载情绪足迹…
-    </div>
+    <div v-if="loading" class="heatmap-state" role="status">正在加载情绪足迹…</div>
 
     <div v-else-if="error" class="heatmap-state" role="alert">
       <p>{{ error }}</p>
-      <button type="button" @click="loadHeatmap">
-        重新加载
-      </button>
+      <button type="button" @click="loadHeatmap">重新加载</button>
     </div>
 
     <div v-else>
-
       <!-- 小屏幕允许横向滚动 -->
       <div class="heatmap-scroll">
-        <div
-          ref="chartEl"
-          class="heatmap-chart"
-          :aria-label="`${selectedYear}年情绪热力图`"
-        ></div>
+        <div ref="chartEl" class="heatmap-chart" :aria-label="`${selectedYear}年情绪热力图`"></div>
       </div>
 
       <!-- 图表底部说明 -->
       <div class="heatmap-footer">
-
         <p v-if="heatmapData.length">
           这一年，你已记录了
           <b>{{ heatmapData.length }}</b> 天心情
         </p>
 
-        <p v-else>
-          这一年还没有留下情绪足迹
-        </p>
+        <p v-else>这一年还没有留下情绪足迹</p>
 
         <!-- 颜色图例 -->
         <div class="heatmap-legend">
@@ -414,9 +382,7 @@ watch(
 
           <span>愉悦</span>
         </div>
-
       </div>
-
     </div>
   </section>
 </template>

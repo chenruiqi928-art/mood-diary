@@ -19,7 +19,6 @@ const errorMessage = ref('')
 
 // 表单校验
 function validateForm() {
-
   const name = username.value.trim()
   const nick = nickname.value.trim()
 
@@ -65,7 +64,6 @@ function validateForm() {
 
 // 处理注册
 async function handleRegister() {
-
   // 防止重复提交
   if (loading.value) {
     return
@@ -81,7 +79,6 @@ async function handleRegister() {
   loading.value = true
 
   try {
-
     // 调用注册接口
     await register({
       username: username.value.trim(),
@@ -96,13 +93,9 @@ async function handleRegister() {
         registered: 'true'
       }
     })
-
   } catch (error) {
-
     errorMessage.value = error.message || '注册失败，请稍后重试'
-
   } finally {
-
     loading.value = false
   }
 }
@@ -110,15 +103,12 @@ async function handleRegister() {
 
 <template>
   <main class="auth-page">
-
     <!-- 左侧摄影背景 -->
     <div class="auth-cover"></div>
 
     <!-- 右侧注册区域 -->
     <div class="auth-panel">
-
       <div class="auth-content">
-
         <!-- 系统名称 -->
         <div class="auth-brand">
           <Sunrise :size="34" />
@@ -127,13 +117,10 @@ async function handleRegister() {
 
         <h1>创建账号</h1>
 
-        <p class="auth-description">
-          从今天开始，记录自己的心情。
-        </p>
+        <p class="auth-description">从今天开始，记录自己的心情。</p>
 
         <!-- 注册表单 -->
         <form @submit.prevent="handleRegister">
-
           <!-- 用户名 -->
           <div class="form-group">
             <label for="username">用户名</label>
@@ -196,14 +183,9 @@ async function handleRegister() {
           </p>
 
           <!-- 注册按钮 -->
-          <button
-            type="submit"
-            class="auth-button"
-            :disabled="loading"
-          >
+          <button type="submit" class="auth-button" :disabled="loading">
             {{ loading ? '注册中...' : '注册' }}
           </button>
-
         </form>
 
         <!-- 登录入口 -->
@@ -211,16 +193,12 @@ async function handleRegister() {
           已有账号？
           <RouterLink to="/login">立即登录</RouterLink>
         </p>
-
       </div>
-
     </div>
-
   </main>
 </template>
 
 <style scoped>
-
 /* 注册表单较长，适当缩小间距 */
 .auth-brand {
   margin-bottom: 32px;
@@ -237,5 +215,4 @@ async function handleRegister() {
 .auth-switch {
   margin-top: 20px;
 }
-
 </style>

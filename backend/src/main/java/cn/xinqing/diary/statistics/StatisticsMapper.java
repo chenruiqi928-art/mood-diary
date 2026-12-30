@@ -1,27 +1,21 @@
 package cn.xinqing.diary.statistics;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import cn.xinqing.diary.statistics.vo.CalendarDayVO;
+import cn.xinqing.diary.statistics.vo.DayTypeStatisticsVO;
+import cn.xinqing.diary.statistics.vo.FactorStatisticsVO;
+import cn.xinqing.diary.statistics.vo.MoodDistributionVO;
+import cn.xinqing.diary.statistics.vo.OverviewVO;
+import cn.xinqing.diary.statistics.vo.TagInsightVO;
+import cn.xinqing.diary.statistics.vo.TrendVO;
+import cn.xinqing.diary.statistics.vo.WeeklyStatisticsVO;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-
-import java.time.LocalDateTime;
-import java.util.List;
-
-import cn.xinqing.diary.statistics.vo.OverviewVO;
-
-import cn.xinqing.diary.statistics.vo.TrendVO;
-import cn.xinqing.diary.statistics.vo.MoodDistributionVO;
-
-import cn.xinqing.diary.statistics.vo.FactorStatisticsVO;
-import cn.xinqing.diary.statistics.vo.WeeklyStatisticsVO;
-
-import java.time.LocalDate;
-
-import cn.xinqing.diary.statistics.vo.DayTypeStatisticsVO;
-
-import cn.xinqing.diary.statistics.vo.TagInsightVO;
 
 /**
  * 情绪统计数据访问层
@@ -30,7 +24,7 @@ import cn.xinqing.diary.statistics.vo.TagInsightVO;
 public interface StatisticsMapper {
 
     /**
-     * 查询指定时间范围内的每日心情统计
+     * 按自然日统计均分。先按心情出现次数排序，并列时取最后一次记录，同一时间按 ID 倒序。
      */
     @Select("""
             WITH daily_data AS (
@@ -85,12 +79,8 @@ public interface StatisticsMapper {
             WHERE rn = 1
             ORDER BY record_date ASC
             """)
-    List<CalendarDayVO> selectCalendar(
-            @Param("userId") Long userId,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
-
+    List<CalendarDayVO> selectCalendar(@Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     /**
      * 查询首页统计概览
@@ -112,13 +102,8 @@ public interface StatisticsMapper {
 
             WHERE user_id = #{userId}
             """)
-    OverviewVO selectOverview(
-            @Param("userId") Long userId,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
-
-
+    OverviewVO selectOverview(@Param("userId") Long userId, @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime);
 
     /**
      * 查询指定时间范围内每天的平均心情评分
@@ -138,11 +123,8 @@ public interface StatisticsMapper {
 
             ORDER BY DATE(record_time) ASC
             """)
-    List<TrendVO> selectTrend(
-            @Param("userId") Long userId,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
+    List<TrendVO> selectTrend(@Param("userId") Long userId, @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime);
 
     /**
      * 统计指定时间范围内各种心情的出现次数
@@ -162,14 +144,11 @@ public interface StatisticsMapper {
 
             ORDER BY recordCount DESC, mood_type ASC
             """)
-    List<MoodDistributionVO> selectMoodDistribution(
-            @Param("userId") Long userId,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
+    List<MoodDistributionVO> selectMoodDistribution(@Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     /**
-     * 统计指定时间范围内各影响因素的出现次数和平均评分
+     * 一条记录可关联多个因素。各标签独立计数，频次之和可能超过日记总数。
      */
     @Select("""
             SELECT
@@ -196,15 +175,12 @@ public interface StatisticsMapper {
                     t.sort_order ASC,
                     t.id ASC
             """)
-    List<FactorStatisticsVO> selectFactorStatistics(
-            @Param("userId") Long userId,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
+    List<FactorStatisticsVO> selectFactorStatistics(@Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     /**
      * 查询本周情绪统计数据
-     * 同一天多次记录只计为一个记录日
+     * 天数按日期去重，均分按每条记录等权计算，避免对已经舍入的日均分再次求平均。
      */
     @Select("""
             SELECT
@@ -224,13 +200,8 @@ public interface StatisticsMapper {
             AND record_time >= #{startTime}
             AND record_time < #{endTime}
             """)
-    WeeklyStatisticsVO selectWeeklyStatistics(
-            @Param("userId") Long userId,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
-
-
+    WeeklyStatisticsVO selectWeeklyStatistics(@Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     /**
      * 查询用户所有有记录的日期
@@ -244,11 +215,8 @@ public interface StatisticsMapper {
             AND record_time < #{endTime}
             ORDER BY recordDate ASC
             """)
-    List<LocalDate> selectRecordDates(
-            @Param("userId") Long userId,
-            @Param("endTime") LocalDateTime endTime
-    );
-
+    List<LocalDate> selectRecordDates(@Param("userId") Long userId,
+            @Param("endTime") LocalDateTime endTime);
 
     /**
      * 分别统计工作日和周末的情绪数据
@@ -276,13 +244,8 @@ public interface StatisticsMapper {
 
             GROUP BY dayType
             """)
-    List<DayTypeStatisticsVO> selectDayTypeStatistics(
-            @Param("userId") Long userId,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
-
-
+    List<DayTypeStatisticsVO> selectDayTypeStatistics(@Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     /**
      * 统计不同标签与心情评分之间的关联
@@ -335,9 +298,6 @@ public interface StatisticsMapper {
 
             ORDER BY taggedCount DESC, t.id ASC
             """)
-    List<TagInsightVO> selectTagInsights(
-            @Param("userId") Long userId,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
+    List<TagInsightVO> selectTagInsights(@Param("userId") Long userId,
+            @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 }

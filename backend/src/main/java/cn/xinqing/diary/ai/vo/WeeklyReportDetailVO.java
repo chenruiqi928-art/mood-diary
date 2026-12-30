@@ -1,10 +1,10 @@
 package cn.xinqing.diary.ai.vo;
 
-import lombok.Getter;
-import lombok.Setter;
-
 import java.time.LocalDateTime;
 import java.util.List;
+
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 历史周报详情返回对象

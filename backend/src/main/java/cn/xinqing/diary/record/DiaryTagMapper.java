@@ -1,13 +1,14 @@
 package cn.xinqing.diary.record;
 
+import java.util.List;
+
+import cn.xinqing.diary.record.vo.DiaryTagVO;
+
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import cn.xinqing.diary.record.vo.DiaryTagVO;
 import org.apache.ibatis.annotations.Select;
-import java.util.List;
 
 /**
  * 日记标签关联数据访问层
@@ -33,9 +34,8 @@ public interface DiaryTagMapper {
             DELETE FROM diary_tag
             WHERE diary_id = #{diaryId}
             """)
-    int deleteByDiaryId(
-            @Param("diaryId") Long diaryId
-    );
+    int deleteByDiaryId(@Param("diaryId") Long diaryId);
+
     /**
      * 批量查询当前用户多篇日记关联的标签
      * 避免逐篇查询产生N+1问题
@@ -72,10 +72,6 @@ public interface DiaryTagMapper {
             ORDER BY dt.diary_id, mt.sort_order, mt.id
             </script>
             """)
-    List<DiaryTagVO> findByDiaryIds(
-            @Param("userId") Long userId,
-            @Param("diaryIds") List<Long> diaryIds
-    );
-    
-}
+    List<DiaryTagVO> findByDiaryIds(@Param("userId") Long userId, @Param("diaryIds") List<Long> diaryIds);
 
+}

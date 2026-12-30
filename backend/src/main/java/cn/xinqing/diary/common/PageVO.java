@@ -1,9 +1,9 @@
 package cn.xinqing.diary.common;
 
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.List;
 
 /**
  * 通用分页返回对象

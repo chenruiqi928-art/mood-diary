@@ -17,11 +17,7 @@ public class PasswordConfig {
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new Pbkdf2PasswordEncoder(
-                "",
-                16,
-                600000,
-                Pbkdf2PasswordEncoder.SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA256
-        );
+        return new Pbkdf2PasswordEncoder("", 16, 600000,
+                Pbkdf2PasswordEncoder.SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA256);
     }
 }

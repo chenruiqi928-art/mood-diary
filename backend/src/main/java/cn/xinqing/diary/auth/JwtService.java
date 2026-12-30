@@ -1,17 +1,17 @@
 package cn.xinqing.diary.auth;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * JWT 令牌签发与校验服务
@@ -29,9 +29,8 @@ public class JwtService {
     // JWT 解码器
     private final JwtDecoder decoder;
 
-    // 保存当前有效的令牌编号及其过期时间
-    private final ConcurrentHashMap<String, Instant> activeTokens =
-            new ConcurrentHashMap<>();
+    // 白名单只存在当前进程内，后端重启后所有会话都需要重新登录。
+    private final ConcurrentHashMap<String, Instant> activeTokens = new ConcurrentHashMap<>();
 
     /**
      * 初始化 JWT 编码器和解码器
@@ -50,26 +49,17 @@ public class JwtService {
         var key = new SecretKeySpec(bytes, "HmacSHA256");
 
         // 创建 JWT 编码器
-        encoder = NimbusJwtEncoder.withSecretKey(key)
-                .algorithm(MacAlgorithm.HS256)
-                .build();
+        encoder = NimbusJwtEncoder.withSecretKey(key).algorithm(MacAlgorithm.HS256).build();
 
         // 创建 JWT 解码器
-        var verifier = NimbusJwtDecoder.withSecretKey(key)
-                .macAlgorithm(MacAlgorithm.HS256)
-                .build();
+        var verifier = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
 
         // 校验令牌签发方和时间
-        verifier.setJwtValidator(
-                JwtValidators.createDefaultWithIssuer(ISSUER)
-        );
+        verifier.setJwtValidator(JwtValidators.createDefaultWithIssuer(ISSUER));
 
         decoder = verifier;
     }
 
-    /**
-     * 生成 JWT 令牌
-     */
     /**
      * 生成 JWT 令牌，并登记到有效令牌白名单
      */
@@ -79,9 +69,7 @@ public class JwtService {
         Instant now = Instant.now();
 
         // 2. 清理已经过期的令牌
-        activeTokens.values().removeIf(
-                exp -> !exp.isAfter(now)
-        );
+        activeTokens.values().removeIf(exp -> !exp.isAfter(now));
 
         // 3. 生成唯一令牌编号
         String tokenId = UUID.randomUUID().toString();
@@ -90,23 +78,14 @@ public class JwtService {
         Instant expiresAt = now.plusSeconds(3600);
 
         // 5. 构建 JWT 载荷
-        var claims = JwtClaimsSet.builder()
-                .issuer(ISSUER)
-                .subject(Long.toString(userId))
-                .id(tokenId)
-                .claim("userVersion", updateTime.toString())
-                .issuedAt(now)
-                .expiresAt(expiresAt)
-                .build();
+        var claims = JwtClaimsSet.builder().issuer(ISSUER).subject(Long.toString(userId)).id(tokenId)
+                .claim("userVersion", updateTime.toString()).issuedAt(now).expiresAt(expiresAt).build();
 
         // 6. 指定签名算法
-        var header = JwsHeader.with(MacAlgorithm.HS256)
-                .build();
+        var header = JwsHeader.with(MacAlgorithm.HS256).build();
 
         // 7. 生成 Token
-        String token = encoder.encode(
-                JwtEncoderParameters.from(header, claims)
-        ).getTokenValue();
+        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 
         // 8. 将令牌编号加入白名单
         activeTokens.put(tokenId, expiresAt);
@@ -123,16 +102,15 @@ public class JwtService {
         Jwt jwt = decoder.decode(token);
 
         // 检查有效期及必要身份信息
-        if (jwt.getExpiresAt() == null
-            || !jwt.getExpiresAt().isAfter(Instant.now())
-            || jwt.getSubject() == null
-            || jwt.getId() == null
-            || !activeTokens.containsKey(jwt.getId())) {
+        if (jwt.getExpiresAt() == null || !jwt.getExpiresAt().isAfter(Instant.now())
+                || jwt.getSubject() == null || jwt.getId() == null
+                || !activeTokens.containsKey(jwt.getId())) {
 
-        throw new BadJwtException("登录凭证无效");
-    }
+            throw new BadJwtException("登录凭证无效");
+        }
         return jwt;
     }
+
     /**
      * 撤销指定令牌，使其立即失效
      */

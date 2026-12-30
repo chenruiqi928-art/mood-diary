@@ -42,7 +42,6 @@ async function loadAnalysis() {
     const response = await getDiaryAnalysis(props.diaryId)
 
     result.value = response.data
-
   } catch (e) {
     if (e.response?.status !== 404) {
       error.value = e.message || '加载分析结果失败'
@@ -58,9 +57,7 @@ async function handleAnalyze() {
   if (loading.value) return
 
   // 用户确认后才发送日记正文
-  const confirmed = window.confirm(
-    '将本篇日记正文发送至 DeepSeek 进行情绪分析，是否继续？'
-  )
+  const confirmed = window.confirm('将本篇日记正文发送至 DeepSeek 进行情绪分析，是否继续？')
 
   if (!confirmed) return
 
@@ -73,7 +70,6 @@ async function handleAnalyze() {
     result.value = response.data
 
     emit('saved')
-
   } catch (e) {
     error.value = e.message || 'AI分析失败，请稍后重试'
   } finally {
@@ -91,42 +87,23 @@ onMounted(() => {
 
 <template>
   <section class="ai-note">
-
     <!-- 标题和操作按钮 -->
     <div class="ai-head">
-
       <strong>AI 情绪分析</strong>
 
-      <button
-        type="button"
-        :disabled="loading"
-        @click="handleAnalyze"
-      >
-        <LoaderCircle
-          v-if="loading"
-          class="ai-spin"
-          :size="16"
-        />
+      <button type="button" :disabled="loading" @click="handleAnalyze">
+        <LoaderCircle v-if="loading" class="ai-spin" :size="16" />
 
-        {{ loading
-          ? (reading ? '加载中…' : '分析中…')
-          : (result ? '重新分析' : '开始分析')
-        }}
+        {{ loading ? (reading ? '加载中…' : '分析中…') : result ? '重新分析' : '开始分析' }}
       </button>
-
     </div>
 
     <!-- 初始提示 -->
-    <p v-if="!result && !loading && !error">
-      从文字中了解自己的情绪，获得一些温暖的建议。
-    </p>
+    <p v-if="!result && !loading && !error">从文字中了解自己的情绪，获得一些温暖的建议。</p>
 
     <!-- 加载提示 -->
     <p v-if="loading" role="status">
-      {{ reading
-        ? '正在读取分析结果…'
-        : '正在分析你的日记，请稍候…'
-      }}
+      {{ reading ? '正在读取分析结果…' : '正在分析你的日记，请稍候…' }}
     </p>
 
     <!-- 错误提示 -->
@@ -136,14 +113,10 @@ onMounted(() => {
 
     <!-- AI分析结果 -->
     <dl v-if="result">
-
       <dt>情绪识别</dt>
 
       <dd>
-        <span
-          v-for="(emotion, index) in result.emotions"
-          :key="index"
-        >
+        <span v-for="(emotion, index) in result.emotions" :key="index">
           {{ emotion }}
         </span>
       </dd>
@@ -160,20 +133,13 @@ onMounted(() => {
 
       <dd>
         <ul>
-          <li
-            v-for="(suggestion, index) in result.suggestions"
-            :key="index"
-          >
+          <li v-for="(suggestion, index) in result.suggestions" :key="index">
             {{ suggestion }}
           </li>
         </ul>
       </dd>
-
     </dl>
 
-    <p v-if="result">
-      以上内容由 AI 生成，仅供参考。
-    </p>
-
+    <p v-if="result">以上内容由 AI 生成，仅供参考。</p>
   </section>
 </template>

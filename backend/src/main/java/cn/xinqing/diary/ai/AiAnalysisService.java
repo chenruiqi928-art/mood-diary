@@ -1,23 +1,24 @@
 package cn.xinqing.diary.ai;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 import cn.xinqing.diary.ai.vo.AiAnalysisVO;
 import cn.xinqing.diary.record.Diary;
 import cn.xinqing.diary.record.DiaryMapper;
 import cn.xinqing.diary.record.vo.DiaryDetailVO;
 
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-
-import tools.jackson.core.type.TypeReference;
-import java.util.List;
-import java.util.Optional;
 /**
  * AI 情绪分析业务层
  */
@@ -38,34 +39,26 @@ public class AiAnalysisService {
     private final TransactionTemplate transactionTemplate;
 
     // 存储正在分析的日记ID，防止重复提交
-    private final Set<Long> analyzingDiaries =
-            ConcurrentHashMap.newKeySet();
+    private final Set<Long> analyzingDiaries = ConcurrentHashMap.newKeySet();
 
     /**
      * 将AI分析结果转换为数据库实体对象
      */
-    private AiAnalysis buildAnalysis(
-            Long diaryId,
-            AiAnalysisVO result
-    ) {
+    private AiAnalysis buildAnalysis(Long diaryId, AiAnalysisVO result) {
         try {
             AiAnalysis analysis = new AiAnalysis();
 
             analysis.setDiaryId(diaryId);
 
             // 将情绪列表转换为JSON字符串
-            analysis.setEmotions(
-                    objectMapper.writeValueAsString(result.getEmotions())
-            );
+            analysis.setEmotions(objectMapper.writeValueAsString(result.getEmotions()));
 
             analysis.setReason(result.getReason());
 
             analysis.setComfort(result.getComfort());
 
             // 将建议列表转换为JSON字符串
-            analysis.setSuggestions(
-                    objectMapper.writeValueAsString(result.getSuggestions())
-            );
+            analysis.setSuggestions(objectMapper.writeValueAsString(result.getSuggestions()));
 
             return analysis;
 
@@ -80,10 +73,7 @@ public class AiAnalysisService {
     public AiAnalysisVO analyze(Long userId, Long diaryId) {
 
         // 查询日记，同时校验日记归属
-        DiaryDetailVO diary = diaryMapper.selectDiaryDetail(
-                diaryId,
-                userId
-        );
+        DiaryDetailVO diary = diaryMapper.selectDiaryDetail(diaryId, userId);
 
         // 检查日记是否存在
         if (diary == null) {
@@ -91,8 +81,7 @@ public class AiAnalysisService {
         }
 
         // 只有完整日记才能进行AI分析
-        if (!Integer.valueOf(1).equals(diary.getRecordType())
-                || diary.getContent() == null
+        if (!Integer.valueOf(1).equals(diary.getRecordType()) || diary.getContent() == null
                 || diary.getContent().isBlank()) {
 
             throw new AiAnalysisException(400, "只有完整日记才能进行AI分析");
@@ -105,10 +94,7 @@ public class AiAnalysisService {
 
         try {
             // 调用大语言模型，仅发送日记正文
-            String response = aiClient.chat(
-                    AiPrompt.DIARY_ANALYSIS,
-                    diary.getContent()
-            );
+            String response = aiClient.chat(AiPrompt.DIARY_ANALYSIS, diary.getContent());
 
             // 解析并校验AI返回结果
             AiAnalysisVO result = aiResultParser.parse(response);
@@ -116,14 +102,11 @@ public class AiAnalysisService {
             // 转换为数据库实体对象
             AiAnalysis analysis = buildAnalysis(diaryId, result);
 
-            // 开启事务，检查日记版本并保存结果
+            // 模型请求完成后才锁定日记，在同一事务内检查版本并写回，避免等待模型时阻塞编辑。
             transactionTemplate.executeWithoutResult(status -> {
 
                 // 查询并锁定当前日记
-                Diary currentDiary = diaryMapper.selectForUpdate(
-                        diaryId,
-                        userId
-                );
+                Diary currentDiary = diaryMapper.selectForUpdate(diaryId, userId);
 
                 // 检查分析期间日记是否被删除
                 if (currentDiary == null) {
@@ -136,11 +119,7 @@ public class AiAnalysisService {
                 }
 
                 // 保存或覆盖AI分析结果
-                int rows = aiAnalysisMapper.saveOrUpdate(
-                        analysis,
-                        userId,
-                        diary.getUpdateTime()
-                );
+                int rows = aiAnalysisMapper.saveOrUpdate(analysis, userId, diary.getUpdateTime());
 
                 if (rows == 0) {
                     throw new IllegalStateException("AI分析结果保存失败");
@@ -156,20 +135,13 @@ public class AiAnalysisService {
         }
     }
 
-
     /**
      * 查询当前用户已有的AI分析结果
      */
-    public Optional<AiAnalysisVO> getAnalysis(
-            Long userId,
-            Long diaryId
-    ) {
+    public Optional<AiAnalysisVO> getAnalysis(Long userId, Long diaryId) {
 
         // 查询分析结果，同时验证日记归属
-        AiAnalysis analysis = aiAnalysisMapper.selectByDiaryId(
-                diaryId,
-                userId
-        );
+        AiAnalysis analysis = aiAnalysisMapper.selectByDiaryId(diaryId, userId);
 
         if (analysis == null) {
             return Optional.empty();
@@ -180,11 +152,8 @@ public class AiAnalysisService {
 
             // 将JSON字符串转换为情绪列表
             result.setEmotions(
-                    objectMapper.readValue(
-                            analysis.getEmotions(),
-                            new TypeReference<List<String>>() {}
-                    )
-            );
+                    objectMapper.readValue(analysis.getEmotions(), new TypeReference<List<String>>() {
+                    }));
 
             result.setReason(analysis.getReason());
 
@@ -192,11 +161,8 @@ public class AiAnalysisService {
 
             // 将JSON字符串转换为建议列表
             result.setSuggestions(
-                    objectMapper.readValue(
-                            analysis.getSuggestions(),
-                            new TypeReference<List<String>>() {}
-                    )
-            );
+                    objectMapper.readValue(analysis.getSuggestions(), new TypeReference<List<String>>() {
+                    }));
 
             return Optional.of(result);
 

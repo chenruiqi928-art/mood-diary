@@ -1,11 +1,11 @@
 package cn.xinqing.diary.ai.vo;
 
-import lombok.Getter;
-import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 历史情绪周报列表返回对象

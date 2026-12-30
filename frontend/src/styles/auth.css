@@ -128,6 +128,15 @@
 }
 
 /* 登录注册切换 */
+.auth-role-hint {
+  margin-top: 14px;
+  color: #586c63;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .auth-switch {
   margin-top: 28px;
   text-align: center;
@@ -147,7 +156,6 @@
 
 /* 手机端适配 */
 @media (max-width: 768px) {
-
   .auth-page {
     grid-template-columns: 1fr;
     grid-template-rows: 24vh 1fr;
@@ -164,7 +172,6 @@
   .auth-brand {
     margin-bottom: 32px;
   }
-
 }
 /* 注册成功提示 */
 .auth-success {

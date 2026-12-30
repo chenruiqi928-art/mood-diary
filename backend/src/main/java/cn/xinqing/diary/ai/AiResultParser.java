@@ -1,18 +1,19 @@
 package cn.xinqing.diary.ai;
 
-import cn.xinqing.diary.ai.vo.AiAnalysisVO;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import cn.xinqing.diary.ai.vo.AiAnalysisVO;
+import cn.xinqing.diary.ai.vo.MoodInsightVO;
 import cn.xinqing.diary.ai.vo.WeeklyReportVO;
 
-import cn.xinqing.diary.ai.vo.MoodInsightVO;
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.stereotype.Component;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * AI 分析结果解析器
@@ -56,6 +57,7 @@ public class AiResultParser {
             throw new IllegalStateException("AI 返回的 JSON 格式错误");
         }
     }
+
     /**
      * 解析AI情绪周报结果
      */
@@ -79,21 +81,15 @@ public class AiResultParser {
             WeeklyReportVO result = new WeeklyReportVO();
 
             // 读取并校验周报总结
-            result.setSummary(
-                    readText(root, "summary")
-            );
+            result.setSummary(readText(root, "summary"));
 
             // 读取并校验行动建议，限制为2到3条
-            result.setSuggestions(
-                    readList(root, "suggestions", 2, 3)
-            );
+            result.setSuggestions(readList(root, "suggestions", 2, 3));
 
             return result;
 
         } catch (JacksonException e) {
-            throw new IllegalStateException(
-                    "AI 周报JSON格式错误"
-            );
+            throw new IllegalStateException("AI 周报JSON格式错误");
         }
     }
 
@@ -117,26 +113,18 @@ public class AiResultParser {
             MoodInsightVO result = new MoodInsightVO();
 
             // 读取整体情绪总结
-            result.setSummary(
-                    readText(root, "summary")
-            );
+            result.setSummary(readText(root, "summary"));
 
             // 情绪规律限制为1至3条
-            result.setPatterns(
-                    readList(root, "patterns", 1, 3)
-            );
+            result.setPatterns(readList(root, "patterns", 1, 3));
 
             // 行动建议限制为2至3条
-            result.setSuggestions(
-                    readList(root, "suggestions", 2, 3)
-            );
+            result.setSuggestions(readList(root, "suggestions", 2, 3));
 
             return result;
 
         } catch (JacksonException e) {
-            throw new IllegalStateException(
-                    "AI洞察JSON格式错误"
-            );
+            throw new IllegalStateException("AI洞察JSON格式错误");
         }
     }
 
@@ -163,8 +151,7 @@ public class AiResultParser {
      * @param min 最少元素数量
      * @param max 最多元素数量
      */
-    private List<String> readList(JsonNode root, String field,
-                                int min, int max) {
+    private List<String> readList(JsonNode root, String field, int min, int max) {
 
         JsonNode node = root.path(field);
 
@@ -187,6 +174,5 @@ public class AiResultParser {
 
         return list;
     }
-
 
 }

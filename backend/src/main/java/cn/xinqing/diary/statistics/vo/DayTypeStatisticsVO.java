@@ -1,9 +1,9 @@
 package cn.xinqing.diary.statistics.vo;
 
+import java.math.BigDecimal;
+
 import lombok.Getter;
 import lombok.Setter;
-
-import java.math.BigDecimal;
 
 /**
  * 工作日与周末情绪统计结果

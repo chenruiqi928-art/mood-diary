@@ -36,9 +36,7 @@ const deleting = ref(false)
 const actionError = ref('')
 
 // 计算总页数
-const totalPages = computed(() =>
-  Math.ceil(total.value / pageSize)
-)
+const totalPages = computed(() => Math.ceil(total.value / pageSize))
 
 // 查询历史周报
 async function loadHistory(targetPage = 1) {
@@ -48,18 +46,13 @@ async function loadHistory(targetPage = 1) {
   error.value = ''
 
   try {
-    const result = await getWeeklyReportHistory(
-      targetPage,
-      pageSize
-    )
+    const result = await getWeeklyReportHistory(targetPage, pageSize)
 
     reports.value = result.data.records
     total.value = result.data.total
     page.value = result.data.page
-
   } catch (e) {
     error.value = e.message || '历史周报读取失败'
-
   } finally {
     loading.value = false
   }
@@ -79,10 +72,8 @@ async function handleDetail(id) {
 
     // 打开详情时回到弹窗顶部
     dialog.value?.scrollTo(0, 0)
-
   } catch (e) {
     actionError.value = e.message || '周报详情读取失败'
-
   } finally {
     detailLoadingId.value = null
   }
@@ -101,9 +92,7 @@ async function handleDelete() {
   if (!detail.value || deleting.value) return
 
   // 删除前进行二次确认
-  const confirmed = window.confirm(
-    '确定删除这份情绪周报吗？删除后无法恢复，原始日记不会受到影响。'
-  )
+  const confirmed = window.confirm('确定删除这份情绪周报吗？删除后无法恢复，原始日记不会受到影响。')
 
   if (!confirmed) return
 
@@ -111,27 +100,23 @@ async function handleDelete() {
   actionError.value = ''
 
   try {
-    await deleteWeeklyReport(detail.value.id)
+    const { id, weekStart } = detail.value
+    await deleteWeeklyReport(id)
 
     // 清空当前详情
     detail.value = null
 
-    // 通知父组件重新读取本周周报
-    emit('deleted')
+    // 父组件只需要刷新与被删除周报相同的那一周。
+    emit('deleted', weekStart)
 
     // 当前页最后一条记录被删除时返回上一页
-    const targetPage =
-      reports.value.length === 1 && page.value > 1
-        ? page.value - 1
-        : page.value
+    const targetPage = reports.value.length === 1 && page.value > 1 ? page.value - 1 : page.value
 
     // 刷新历史列表
     page.value = targetPage
     await loadHistory(targetPage)
-
   } catch (e) {
     actionError.value = e.message || '删除失败，请稍后重试'
-
   } finally {
     deleting.value = false
   }
@@ -149,6 +134,7 @@ onMounted(() => {
     ref="dialog"
     class="report-history"
     aria-labelledby="history-title"
+    @cancel="deleting && $event.preventDefault()"
     @close="emit('close')"
   >
     <div class="history-header">
@@ -158,101 +144,77 @@ onMounted(() => {
         type="button"
         class="history-close"
         aria-label="关闭"
+        :disabled="deleting"
         @click="dialog.close()"
       >
         ×
       </button>
     </div>
 
-    <p class="history-description">
-      回顾每一周的心情变化，看看一路走来的自己。
+    <p class="history-description">回顾每一周的心情变化，看看一路走来的自己。</p>
+
+    <!-- 操作失败提示 -->
+    <p v-if="actionError" class="history-error" role="alert">
+      {{ actionError }}
     </p>
 
-<!-- 操作失败提示 -->
-<p v-if="actionError" class="history-error" role="alert">
-  {{ actionError }}
-</p>
+    <!-- 周报详情 -->
+    <div v-if="detail" class="history-detail">
+      <button type="button" class="history-back" :disabled="deleting" @click="backToList">
+        ← 返回历史列表
+      </button>
 
-<!-- 周报详情 -->
-<div v-if="detail" class="history-detail">
+      <h3>{{ detail.weekStart }} 至 {{ detail.weekEnd }}</h3>
 
-  <button
-    type="button"
-    class="history-back"
-    :disabled="deleting"
-    @click="backToList"
-  >
-    ← 返回历史列表
-  </button>
+      <!-- 周报统计数据 -->
+      <div class="history-metrics">
+        <span>记录 {{ detail.recordCount }} 次</span>
+        <span>共 {{ detail.recordDays }} 天</span>
+        <span>均分 {{ Number(detail.avgScore).toFixed(1) }}</span>
+      </div>
 
-  <h3>
-    {{ detail.weekStart }} 至 {{ detail.weekEnd }}
-  </h3>
+      <p class="history-time">
+        统计截止
+        {{ detail.statisticsEndTime?.replace('T', ' ').slice(0, 16) }}
+      </p>
 
-  <!-- 周报统计数据 -->
-  <div class="history-metrics">
-    <span>记录 {{ detail.recordCount }} 次</span>
-    <span>共 {{ detail.recordDays }} 天</span>
-    <span>均分 {{ Number(detail.avgScore).toFixed(1) }}</span>
-  </div>
+      <p class="history-time">
+        最近生成
+        {{ detail.updateTime?.replace('T', ' ').slice(0, 16) }}
+      </p>
 
-  <p class="history-time">
-    统计截止
-    {{ detail.statisticsEndTime?.replace('T', ' ').slice(0, 16) }}
-  </p>
+      <div class="detail-section">
+        <h3>本周回顾</h3>
+        <p>{{ detail.summary }}</p>
+      </div>
 
-  <p class="history-time">
-    最近生成
-    {{ detail.updateTime?.replace('T', ' ').slice(0, 16) }}
-  </p>
+      <div class="detail-section">
+        <h3>下周建议</h3>
 
-  <div class="detail-section">
-    <h3>本周回顾</h3>
-    <p>{{ detail.summary }}</p>
-  </div>
+        <ul>
+          <li v-for="(item, index) in detail.suggestions" :key="index">
+            {{ item }}
+          </li>
+        </ul>
+      </div>
 
-  <div class="detail-section">
-    <h3>下周建议</h3>
+      <p class="history-time">内容由 AI 生成，仅供个人情绪回顾参考。</p>
 
-    <ul>
-      <li
-        v-for="(item, index) in detail.suggestions"
-        :key="index"
-      >
-        {{ item }}
-      </li>
-    </ul>
-  </div>
+      <div class="detail-actions">
+        <button type="button" class="history-delete" :disabled="deleting" @click="handleDelete">
+          {{ deleting ? '正在删除…' : '删除周报' }}
+        </button>
+      </div>
+    </div>
 
-  <p class="history-time">
-    内容由 AI 生成，仅供个人情绪回顾参考。
-  </p>
-
-  <div class="detail-actions">
-    <button
-      type="button"
-      class="history-delete"
-      :disabled="deleting"
-      @click="handleDelete"
-    >
-      {{ deleting ? '正在删除…' : '删除周报' }}
-    </button>
-  </div>
-
-</div>
-
-<!-- 加载状态 -->
-<p v-else-if="loading" class="history-state">
-      正在读取历史周报…
-    </p>
+    <!-- 加载状态 -->
+    <p v-else-if="loading" class="history-state">正在读取历史周报…</p>
 
     <!-- 错误和重试 -->
     <div v-else-if="error" class="history-state">
       <p role="alert">{{ error }}</p>
 
-      <button @click="loadHistory(page)">
-        重新加载
-      </button>
+      <button @click="loadHistory(page)">重新加载</button>
     </div>
 
     <!-- 空数据状态 -->
@@ -263,14 +225,8 @@ onMounted(() => {
 
     <template v-else>
       <!-- 历史周报列表 -->
-      <article
-        v-for="item in reports"
-        :key="item.id"
-        class="history-card"
-      >
-        <h3>
-          {{ item.weekStart }} 至 {{ item.weekEnd }}
-        </h3>
+      <article v-for="item in reports" :key="item.id" class="history-card">
+        <h3>{{ item.weekStart }} 至 {{ item.weekEnd }}</h3>
 
         <div class="history-metrics">
           <span>记录 {{ item.recordCount }} 次</span>
@@ -282,45 +238,32 @@ onMounted(() => {
           {{ item.summary }}
         </p>
 
-        <small>
-          统计截止 {{ item.statisticsEndTime?.replace('T', ' ').slice(0, 16) }}
-        </small>
+        <small> 统计截止 {{ item.statisticsEndTime?.replace('T', ' ').slice(0, 16) }} </small>
 
-        <br>
+        <br />
 
-        <small>
-          最近生成 {{ item.updateTime?.replace('T', ' ').slice(0, 16) }}
-        </small>
+        <small> 最近生成 {{ item.updateTime?.replace('T', ' ').slice(0, 16) }} </small>
 
         <!-- 查看完整周报 -->
         <div class="history-actions">
-            <button
-                type="button"
-                class="history-view"
-                :disabled="detailLoadingId !== null"
-                @click="handleDetail(item.id)"
-            >
-                {{
-                detailLoadingId === item.id
-                    ? '正在读取…'
-                    : '查看详情 →'
-                }}
-            </button>
+          <button
+            type="button"
+            class="history-view"
+            :disabled="detailLoadingId !== null"
+            @click="handleDetail(item.id)"
+          >
+            {{ detailLoadingId === item.id ? '正在读取…' : '查看详情 →' }}
+          </button>
         </div>
       </article>
 
       <!-- 分页 -->
       <div class="history-pagination">
-        <button
-          :disabled="page <= 1 || detailLoadingId !== null"
-          @click="loadHistory(page - 1)"
-        >
+        <button :disabled="page <= 1 || detailLoadingId !== null" @click="loadHistory(page - 1)">
           上一页
         </button>
 
-        <span>
-          {{ page }} / {{ totalPages }}
-        </span>
+        <span> {{ page }} / {{ totalPages }} </span>
 
         <button
           :disabled="page >= totalPages || detailLoadingId !== null"

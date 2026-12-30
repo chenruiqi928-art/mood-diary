@@ -1,6 +1,7 @@
 package cn.xinqing.diary.tag;
 
 import java.util.List;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class TagController {
     private final TagService service;
 
+    /** 由 Spring 注入公共标签服务，快速记录与完整日记共用这一份列表。 */
     public TagController(TagService service) {
         this.service = service;
     }

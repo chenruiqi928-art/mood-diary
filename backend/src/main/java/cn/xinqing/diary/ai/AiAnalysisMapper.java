@@ -1,11 +1,11 @@
 package cn.xinqing.diary.ai;
 
+import java.time.LocalDateTime;
+
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-
-import java.time.LocalDateTime;
 
 /**
  * AI 分析结果数据访问层
@@ -32,10 +32,7 @@ public interface AiAnalysisMapper {
             WHERE d.id = #{diaryId}
             AND d.user_id = #{userId}
             """)
-    AiAnalysis selectByDiaryId(
-            @Param("diaryId") Long diaryId,
-            @Param("userId") Long userId
-    );
+    AiAnalysis selectByDiaryId(@Param("diaryId") Long diaryId, @Param("userId") Long userId);
 
     /**
      * 保存或更新分析结果
@@ -62,9 +59,6 @@ public interface AiAnalysisMapper {
                 suggestions = #{analysis.suggestions},
                 update_time = CURRENT_TIMESTAMP(6)
             """)
-    int saveOrUpdate(
-            @Param("analysis") AiAnalysis analysis,
-            @Param("userId") Long userId,
-            @Param("updateTime") LocalDateTime updateTime
-    );
+    int saveOrUpdate(@Param("analysis") AiAnalysis analysis, @Param("userId") Long userId,
+            @Param("updateTime") LocalDateTime updateTime);
 }

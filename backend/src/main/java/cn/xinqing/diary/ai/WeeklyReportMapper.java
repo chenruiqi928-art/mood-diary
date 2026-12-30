@@ -1,16 +1,16 @@
 package cn.xinqing.diary.ai;
 
+import java.time.LocalDate;
+
+import cn.xinqing.diary.ai.vo.WeeklyReportListVO;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-
-import java.time.LocalDate;
-
-import cn.xinqing.diary.ai.vo.WeeklyReportListVO;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-
-import org.apache.ibatis.annotations.Delete;
 
 /**
  * AI 情绪周报数据库操作
@@ -20,7 +20,7 @@ public interface WeeklyReportMapper {
 
     /**
      * 保存周报。
-     * 同一用户同一周重新生成时，更新原有周报。
+     * 由用户 ID 和周一日期的联合唯一键触发更新，跨年周也沿用同一个周一。
      */
     @Insert("""
         INSERT INTO weekly_report (
@@ -79,12 +79,7 @@ public interface WeeklyReportMapper {
         WHERE user_id = #{userId}
           AND week_start = #{weekStart}
         """)
-    WeeklyReport selectByWeek(
-            @Param("userId") Long userId,
-            @Param("weekStart") LocalDate weekStart
-    );
-
-
+    WeeklyReport selectByWeek(@Param("userId") Long userId, @Param("weekStart") LocalDate weekStart);
 
     /**
      * 分页查询当前用户保存的周报。
@@ -105,10 +100,7 @@ public interface WeeklyReportMapper {
         WHERE user_id = #{userId}
         ORDER BY week_start DESC
         """)
-    Page<WeeklyReportListVO> selectHistoryPage(
-            Page<WeeklyReportListVO> page,
-            @Param("userId") Long userId
-    );
+    Page<WeeklyReportListVO> selectHistoryPage(Page<WeeklyReportListVO> page, @Param("userId") Long userId);
 
     /**
      * 查询指定用户的周报详情
@@ -132,10 +124,7 @@ public interface WeeklyReportMapper {
         WHERE id = #{id}
         AND user_id = #{userId}
         """)
-    WeeklyReport selectByIdAndUserId(
-            @Param("id") Long id,
-            @Param("userId") Long userId
-    );
+    WeeklyReport selectByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
     /**
      * 删除当前用户自己的周报
@@ -146,8 +135,5 @@ public interface WeeklyReportMapper {
         WHERE id = #{id}
         AND user_id = #{userId}
         """)
-    int deleteByIdAndUserId(
-            @Param("id") Long id,
-            @Param("userId") Long userId
-    );
+    int deleteByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 }

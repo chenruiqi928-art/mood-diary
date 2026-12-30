@@ -1,16 +1,20 @@
 package cn.xinqing.diary.auth;
 
+import java.util.Optional;
+
+import cn.xinqing.diary.auth.dto.LoginDTO;
 import cn.xinqing.diary.auth.dto.RegisterDTO;
+import cn.xinqing.diary.auth.vo.LoginVO;
 import cn.xinqing.diary.user.SysUser;
 import cn.xinqing.diary.user.UserMapper;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import cn.xinqing.diary.auth.dto.LoginDTO;
-import cn.xinqing.diary.auth.vo.LoginVO;
-import java.util.Optional;
 
 /**
  * 用户认证业务层
@@ -30,8 +34,7 @@ public class AuthService {
     public boolean register(RegisterDTO dto) {
 
         // 1. 查询用户名是否已经存在
-        LambdaQueryWrapper<SysUser> wrapper =
-                new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
 
         wrapper.eq(SysUser::getUsername, dto.getUsername());
 
@@ -60,6 +63,7 @@ public class AuthService {
             return false;
         }
     }
+
     /**
      * 用户登录
      * @return 登录成功返回用户信息，失败返回空结果
@@ -67,40 +71,30 @@ public class AuthService {
     public Optional<LoginVO> login(LoginDTO dto) {
 
         // 1. 根据用户名查询用户
-        LambdaQueryWrapper<SysUser> wrapper =
-                new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
 
         wrapper.eq(SysUser::getUsername, dto.getUsername());
 
         SysUser user = userMapper.selectOne(wrapper);
 
         // 2. 检查用户是否存在、密码是否正确、账号是否启用
-        if (user == null
-                || !passwordEncoder.matches(
-                        dto.getPassword(), user.getPassword())
+        if (user == null || !passwordEncoder.matches(dto.getPassword(), user.getPassword())
                 || !Integer.valueOf(1).equals(user.getStatus())) {
 
             return Optional.empty();
         }
 
         // 3. 生成 JWT 令牌
-        String token = jwtService.issue(
-                user.getId(),
-                user.getUpdateTime()
-        );
+        String token = jwtService.issue(user.getId(), user.getUpdateTime());
 
         // 4. 封装登录成功后返回的数据
-        LoginVO loginVO = new LoginVO(
-                token,
-                user.getId(),
-                user.getUsername(),
-                user.getNickname(),
-                user.getRole()
-        );
+        LoginVO loginVO = new LoginVO(token, user.getId(), user.getUsername(), user.getNickname(),
+                user.getRole());
 
         // 5. 返回登录结果
         return Optional.of(loginVO);
     }
+
     /**
      * 用户退出登录
      */

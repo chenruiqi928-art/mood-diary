@@ -1,9 +1,9 @@
 package cn.xinqing.diary.admin.vo;
 
+import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 /**
  * 管理员用户列表返回对象

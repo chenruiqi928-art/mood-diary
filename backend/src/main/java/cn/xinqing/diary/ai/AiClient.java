@@ -1,16 +1,17 @@
 package cn.xinqing.diary.ai;
 
+import java.util.List;
+import java.util.Map;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-
-import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClientException;
-import tools.jackson.databind.JsonNode;
 
-import java.util.List;
-import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 大语言模型客户端
@@ -41,18 +42,14 @@ public class AiClient {
         }
 
         // 创建请求工厂
-        SimpleClientHttpRequestFactory factory =
-                new SimpleClientHttpRequestFactory();
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
 
         // 设置连接超时和读取超时
         factory.setConnectTimeout(aiProperties.getConnectTimeout());
         factory.setReadTimeout(aiProperties.getReadTimeout());
 
         // 构建 HTTP 客户端
-        return RestClient.builder()
-                .baseUrl(aiProperties.getBaseUrl())
-                .requestFactory(factory)
-                .build();
+        return RestClient.builder().baseUrl(aiProperties.getBaseUrl()).requestFactory(factory).build();
     }
 
     /**
@@ -67,32 +64,16 @@ public class AiClient {
         RestClient client = createClient();
 
         // 构建请求体
-        Map<String, Object> requestBody = Map.of(
-                "model", MODEL,
-                "stream", false,
-                "thinking", Map.of("type", "disabled"),
-                "response_format", Map.of("type", "json_object"),
-                "messages", List.of(
-                        Map.of(
-                                "role", "system",
-                                "content", systemPrompt
-                        ),
-                        Map.of(
-                                "role", "user",
-                                "content", content
-                        )
-                )
-        );
+        Map<String, Object> requestBody = Map.of("model", MODEL, "stream", false, "thinking",
+                Map.of("type", "disabled"), "response_format", Map.of("type", "json_object"), "messages",
+                List.of(Map.of("role", "system", "content", systemPrompt),
+                        Map.of("role", "user", "content", content)));
 
         try {
             // 向 DeepSeek 发送 POST 请求
-            JsonNode response = client.post()
-                    .uri("/chat/completions")
-                    .headers(headers ->
-                            headers.setBearerAuth(aiProperties.getApiKey()))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(requestBody)
-                    .retrieve()
+            JsonNode response = client.post().uri("/chat/completions")
+                    .headers(headers -> headers.setBearerAuth(aiProperties.getApiKey()))
+                    .contentType(MediaType.APPLICATION_JSON).body(requestBody).retrieve()
                     .body(JsonNode.class);
 
             // 检查响应是否为空
@@ -109,9 +90,7 @@ public class AiClient {
             }
 
             // 提取 AI 回复内容
-            String result = choice.path("message")
-                    .path("content")
-                    .stringValue("");
+            String result = choice.path("message").path("content").stringValue("");
 
             // 防止返回空内容
             if (result.isBlank()) {

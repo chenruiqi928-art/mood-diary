@@ -38,8 +38,6 @@ public class AiProperties {
      */
     public boolean isConfigured() {
 
-        return !baseUrl.isBlank()
-                && !apiKey.isBlank()
-                && !model.isBlank();
+        return !baseUrl.isBlank() && !apiKey.isBlank() && !model.isBlank();
     }
 }

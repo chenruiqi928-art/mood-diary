@@ -1,10 +1,12 @@
 package cn.xinqing.diary.user;
 
+import java.time.LocalDateTime;
+
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
-import java.time.LocalDateTime;
 
 /**
  * 用户数据访问层
@@ -22,10 +24,8 @@ public interface UserMapper extends BaseMapper<SysUser> {
             WHERE id = #{userId}
             AND status = 1
             """)
-    int updateNickname(
-            @Param("userId") Long userId,
-            @Param("nickname") String nickname
-    );
+    int updateNickname(@Param("userId") Long userId, @Param("nickname") String nickname);
+
     /**
      * 修改用户密码并更新凭证版本
      * 使用原更新时间防止并发修改覆盖
@@ -41,10 +41,7 @@ public interface UserMapper extends BaseMapper<SysUser> {
             AND status = 1
             AND update_time = #{oldUpdateTime}
             """)
-    int updatePassword(
-            @Param("userId") Long userId,
-            @Param("password") String password,
-            @Param("oldUpdateTime") LocalDateTime oldUpdateTime
-    );
+    int updatePassword(@Param("userId") Long userId, @Param("password") String password,
+            @Param("oldUpdateTime") LocalDateTime oldUpdateTime);
 
 }

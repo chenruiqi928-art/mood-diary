@@ -2,7 +2,7 @@ package cn.xinqing.diary.ai;
 
 /**
  * AI 提示词管理类
- * 统一管理单篇日记分析和情绪周报的提示词
+ * 统一管理单篇分析、情绪周报和规律洞察的提示词
  */
 public final class AiPrompt {
 
@@ -66,7 +66,6 @@ public final class AiPrompt {
 
             请根据实际日记内容生成结果，不要照搬示例。
             """;
-
 
     /**
      * AI情绪周报提示词

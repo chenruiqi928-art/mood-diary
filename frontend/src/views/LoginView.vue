@@ -21,11 +21,10 @@ const password = ref('')
 const loading = ref(false)
 
 // 错误提示
-const errorMessage = ref('')
+const errorMessage = ref(route.query.expired === 'true' ? '登录已失效，请重新登录' : '')
 
 // 处理用户登录
 async function handleLogin() {
-
   // 防止重复提交
   if (loading.value) {
     return
@@ -49,7 +48,6 @@ async function handleLogin() {
   loading.value = true
 
   try {
-
     // 调用 Pinia 中的登录方法
     await userStore.loginUser({
       username: username.value.trim(),
@@ -62,14 +60,10 @@ async function handleLogin() {
     } else {
       await router.replace('/')
     }
-
   } catch (error) {
-
     // 显示后端返回的错误信息
     errorMessage.value = error.message || '登录失败，请稍后重试'
-
   } finally {
-
     // 恢复登录按钮
     loading.value = false
   }
@@ -78,15 +72,12 @@ async function handleLogin() {
 
 <template>
   <main class="auth-page">
-
     <!-- 左侧摄影背景 -->
     <div class="auth-cover"></div>
 
     <!-- 右侧登录区域 -->
     <div class="auth-panel">
-
       <div class="auth-content">
-
         <!-- 系统名称 -->
         <div class="auth-brand">
           <Sunrise :size="34" />
@@ -95,21 +86,15 @@ async function handleLogin() {
 
         <h1>欢迎回来</h1>
 
-        <p class="auth-description">
-          登录你的账号，继续记录生活。
-        </p>
+        <p class="auth-description">登录你的账号，继续记录生活。</p>
 
         <!-- 注册成功提示 -->
-        <p
-        v-if="route.query.registered === 'true'"
-        class="auth-success"
-        >
-        注册成功，请登录你的账号。
+        <p v-if="route.query.registered === 'true'" class="auth-success">
+          注册成功，请登录你的账号。
         </p>
 
         <!-- 登录表单 -->
         <form @submit.prevent="handleLogin">
-
           <div class="form-group">
             <label for="username">用户名</label>
 
@@ -142,25 +127,19 @@ async function handleLogin() {
           </p>
 
           <!-- 登录按钮 -->
-          <button
-            type="submit"
-            class="auth-button"
-            :disabled="loading"
-          >
+          <button type="submit" class="auth-button" :disabled="loading">
             {{ loading ? '登录中...' : '登录' }}
           </button>
-
         </form>
+
+        <p class="auth-role-hint">登录后将根据账号身份自动进入日记首页或管理员后台。</p>
 
         <!-- 注册入口 -->
         <p class="auth-switch">
           还没有账号？
           <RouterLink to="/register">立即注册</RouterLink>
         </p>
-
       </div>
-
     </div>
-
   </main>
 </template>

@@ -16,19 +16,15 @@ public class GlobalExceptionHandler {
      * 处理请求参数校验失败
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Result<Void>> handleValidationException(
-            MethodArgumentNotValidException e) {
+    public ResponseEntity<Result<Void>> handleValidationException(MethodArgumentNotValidException e) {
 
         // 获取第一个校验失败的字段
         FieldError error = e.getBindingResult().getFieldError();
 
         // 获取 DTO 中定义的错误提示
-        String message = error != null
-                ? error.getDefaultMessage()
-                : "请求参数错误";
+        String message = error != null ? error.getDefaultMessage() : "请求参数错误";
 
         // 返回 HTTP 400
-        return ResponseEntity.badRequest()
-                .body(Result.error(400, message));
+        return ResponseEntity.badRequest().body(Result.error(400, message));
     }
 }

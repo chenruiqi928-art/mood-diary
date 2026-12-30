@@ -1,21 +1,19 @@
 package cn.xinqing.diary.record;
 
+import java.time.LocalDateTime;
+
 import cn.xinqing.diary.record.dto.DiaryQueryDTO;
+import cn.xinqing.diary.record.vo.DiaryDetailVO;
 import cn.xinqing.diary.record.vo.DiaryListVO;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-
-import java.time.LocalDateTime;
-
-import cn.xinqing.diary.record.vo.DiaryDetailVO;
-
 import org.apache.ibatis.annotations.Update;
-import org.apache.ibatis.annotations.Delete;
 
 /**
  * 日记数据访问层
@@ -25,7 +23,7 @@ public interface DiaryMapper extends BaseMapper<Diary> {
 
     /**
      * 分页查询当前用户的日记
-     * 支持关键词、日期和心情筛选
+     * 先限定当前用户，再组合关键词、日期、心情和收藏条件，保证分页总数与列表一致。
      */
     @Select("""
             <script>
@@ -97,14 +95,13 @@ public interface DiaryMapper extends BaseMapper<Diary> {
 
             @Param("startTime") LocalDateTime startTime,
 
-            @Param("endTime") LocalDateTime endTime
-    );
+            @Param("endTime") LocalDateTime endTime);
 
-        /**
-         * 根据日记ID查询当前用户的日记详情
-         * 同时限制用户ID，防止跨账号访问
-         */
-        @Select("""
+    /**
+     * 根据日记ID查询当前用户的日记详情
+     * 同时限制用户ID，防止跨账号访问
+     */
+    @Select("""
                 SELECT
                     d.id,
                     d.title,
@@ -127,15 +124,13 @@ public interface DiaryMapper extends BaseMapper<Diary> {
                 WHERE d.id = #{diaryId}
                 AND d.user_id = #{userId}
                 """)
-        DiaryDetailVO selectDiaryDetail(
+    DiaryDetailVO selectDiaryDetail(
 
-                @Param("diaryId") Long diaryId,
+            @Param("diaryId") Long diaryId,
 
-                @Param("userId") Long userId
-        );
+            @Param("userId") Long userId);
 
-
-        /**
+    /**
      * 编辑前查询并锁定当前用户的日记
      * 防止同一条记录被并发修改
      */
@@ -159,9 +154,7 @@ public interface DiaryMapper extends BaseMapper<Diary> {
 
             @Param("diaryId") Long diaryId,
 
-            @Param("userId") Long userId
-    );
-
+            @Param("userId") Long userId);
 
     /**
      * 更新当前用户的日记
@@ -181,7 +174,6 @@ public interface DiaryMapper extends BaseMapper<Diary> {
             """)
     int updateDiary(Diary diary);
 
-
     /**
      * 清除当前用户指定日记的旧AI分析结果
      * 正文发生变化时调用
@@ -198,9 +190,7 @@ public interface DiaryMapper extends BaseMapper<Diary> {
 
             @Param("diaryId") Long diaryId,
 
-            @Param("userId") Long userId
-    );
-
+            @Param("userId") Long userId);
 
     /**
      * 删除当前用户指定的日记
@@ -215,13 +205,11 @@ public interface DiaryMapper extends BaseMapper<Diary> {
 
             @Param("diaryId") Long diaryId,
 
-            @Param("userId") Long userId
-    );
-
+            @Param("userId") Long userId);
 
     /**
      * 修改当前用户的日记收藏状态
-     * 收藏操作不改变日记正文的修改时间
+     * 显式保留 update_time，避免自动更新时间使正在执行的 AI 分析失效。
      */
     @Update("""
             UPDATE diary
@@ -230,11 +218,7 @@ public interface DiaryMapper extends BaseMapper<Diary> {
             WHERE id = #{diaryId}
             AND user_id = #{userId}
             """)
-    int updateFavorite(
-            @Param("diaryId") Long diaryId,
-            @Param("userId") Long userId,
-            @Param("favorite") Boolean favorite
-    );
-
+    int updateFavorite(@Param("diaryId") Long diaryId, @Param("userId") Long userId,
+            @Param("favorite") Boolean favorite);
 
 }

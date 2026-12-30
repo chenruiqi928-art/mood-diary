@@ -1,15 +1,14 @@
 package cn.xinqing.diary.admin;
 
-import cn.xinqing.diary.admin.vo.AdminDashboardVO;
-
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
 import cn.xinqing.diary.admin.dto.AdminUserQueryDTO;
+import cn.xinqing.diary.admin.vo.AdminDashboardVO;
 import cn.xinqing.diary.admin.vo.AdminUserVO;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 /**
@@ -34,8 +33,6 @@ public interface AdminMapper {
 
             """)
     AdminDashboardVO selectDashboard();
-
-
 
     /**
      * 分页查询普通用户
@@ -72,13 +69,7 @@ public interface AdminMapper {
 
             </script>
             """)
-    Page<AdminUserVO> selectUserPage(
-            Page<AdminUserVO> page,
-            @Param("query") AdminUserQueryDTO query
-    );
-
-
-
+    Page<AdminUserVO> selectUserPage(Page<AdminUserVO> page, @Param("query") AdminUserQueryDTO query);
 
     /**
      * 查询普通用户当前状态
@@ -90,9 +81,7 @@ public interface AdminMapper {
             WHERE id = #{userId}
             AND role = 'USER'
             """)
-    Integer selectUserStatus(
-            @Param("userId") Long userId
-    );
+    Integer selectUserStatus(@Param("userId") Long userId);
 
     /**
      * 修改普通用户状态
@@ -112,10 +101,6 @@ public interface AdminMapper {
             AND role = 'USER'
             AND status != #{status}
             """)
-    int updateUserStatus(
-            @Param("userId") Long userId,
-            @Param("status") Integer status
-    );
-
+    int updateUserStatus(@Param("userId") Long userId, @Param("status") Integer status);
 
 }
