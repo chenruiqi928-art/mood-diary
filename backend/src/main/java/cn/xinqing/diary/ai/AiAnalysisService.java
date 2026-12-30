@@ -26,6 +26,8 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class AiAnalysisService {
 
+    private final AiAccountGuard accountGuard;
+
     private final DiaryMapper diaryMapper;
 
     private final AiAnalysisMapper aiAnalysisMapper;
@@ -70,7 +72,7 @@ public class AiAnalysisService {
     /**
      * 对当前用户的完整日记进行AI分析
      */
-    public AiAnalysisVO analyze(Long userId, Long diaryId) {
+    public AiAnalysisVO analyze(Long userId, Long diaryId, String userVersion) {
 
         // 查询日记，同时校验日记归属
         DiaryDetailVO diary = diaryMapper.selectDiaryDetail(diaryId, userId);
@@ -104,6 +106,7 @@ public class AiAnalysisService {
 
             // 模型请求完成后才锁定日记，在同一事务内检查版本并写回，避免等待模型时阻塞编辑。
             transactionTemplate.executeWithoutResult(status -> {
+                accountGuard.check(userId, userVersion);
 
                 // 查询并锁定当前日记
                 Diary currentDiary = diaryMapper.selectForUpdate(diaryId, userId);

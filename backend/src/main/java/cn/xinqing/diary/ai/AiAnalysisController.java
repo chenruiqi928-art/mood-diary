@@ -55,7 +55,7 @@ public class AiAnalysisController {
         Long userId = Long.valueOf(jwt.getSubject());
 
         // 调用AI分析业务
-        AiAnalysisVO result = aiAnalysisService.analyze(userId, diaryId);
+        AiAnalysisVO result = aiAnalysisService.analyze(userId, diaryId, jwt.getClaimAsString("userVersion"));
 
         // 返回分析结果
         return ResponseEntity.ok(Result.success(result));

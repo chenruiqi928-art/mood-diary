@@ -36,6 +36,8 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class WeeklyReportService {
 
+    private final AiAccountGuard accountGuard;
+
     private final StatisticsMapper statisticsMapper;
     private final WeeklyReportMapper weeklyReportMapper;
 
@@ -106,7 +108,8 @@ public class WeeklyReportService {
      * 同一用户同一周重复生成时更新原有周报。
      */
     @Transactional
-    public void saveWeeklyReport(Long userId, WeeklyData data, WeeklyReportVO result) {
+    public void saveWeeklyReport(Long userId, String userVersion, WeeklyData data, WeeklyReportVO result) {
+        accountGuard.check(userId, userVersion);
         WeeklyReport report = new WeeklyReport();
 
         // 设置周报所属用户

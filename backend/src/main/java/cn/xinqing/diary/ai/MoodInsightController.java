@@ -33,7 +33,7 @@ public class MoodInsightController {
         Long userId = Long.valueOf(jwt.getSubject());
 
         // 调用AI情绪规律洞察生成器
-        MoodInsightVO result = moodInsightGenerator.generate(userId);
+        MoodInsightVO result = moodInsightGenerator.generate(userId, jwt.getClaimAsString("userVersion"));
 
         return ResponseEntity.ok(Result.success(result));
     }

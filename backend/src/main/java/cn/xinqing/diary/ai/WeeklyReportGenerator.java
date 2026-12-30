@@ -35,7 +35,7 @@ public class WeeklyReportGenerator {
     /**
      * 生成本周情绪报告
      */
-    public WeeklyReportVO generate(Long userId) {
+    public WeeklyReportVO generate(Long userId, String userVersion) {
 
         // 检查是否正在生成周报
         if (!generatingUsers.add(userId)) {
@@ -56,7 +56,7 @@ public class WeeklyReportGenerator {
             WeeklyReportVO result = aiResultParser.parseWeeklyReport(response);
 
             // AI生成成功后保存周报
-            weeklyReportService.saveWeeklyReport(userId, data, result);
+            weeklyReportService.saveWeeklyReport(userId, userVersion, data, result);
 
             // 返回周报给前端
             return result;

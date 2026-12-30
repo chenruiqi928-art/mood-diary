@@ -49,7 +49,7 @@ public class WeeklyReportController {
         Long userId = Long.valueOf(jwt.getSubject());
 
         // 调用周报生成器
-        WeeklyReportVO result = weeklyReportGenerator.generate(userId);
+        WeeklyReportVO result = weeklyReportGenerator.generate(userId, jwt.getClaimAsString("userVersion"));
 
         // 返回周报结果
         return ResponseEntity.ok(Result.success(result));

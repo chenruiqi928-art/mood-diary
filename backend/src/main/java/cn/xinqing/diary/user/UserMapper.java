@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 /**
@@ -13,6 +14,13 @@ import org.apache.ibatis.annotations.Update;
  */
 @Mapper
 public interface UserMapper extends BaseMapper<SysUser> {
+    /** 模型返回后读取最新账号版本。写回事务内锁定账号，避免检查后又被停用。 */
+    @Select("""
+            SELECT update_time FROM sys_user
+            WHERE id = #{id} AND status = 1 AND role = 'USER' FOR UPDATE
+            """)
+    LocalDateTime lockActiveUserVersion(@Param("id") long id);
+
     /**
      * 修改用户昵称
      * 保留原更新时间，避免当前JWT失效

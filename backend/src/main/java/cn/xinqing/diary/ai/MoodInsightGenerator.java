@@ -20,6 +20,8 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class MoodInsightGenerator {
 
+    private final AiAccountGuard accountGuard;
+
     private final MoodInsightService moodInsightService;
 
     private final AiClient aiClient;
@@ -34,7 +36,7 @@ public class MoodInsightGenerator {
     /**
      * 生成近30天情绪规律洞察
      */
-    public MoodInsightVO generate(Long userId) {
+    public MoodInsightVO generate(Long userId, String userVersion) {
 
         // 限制同一用户并发生成
         if (!generatingUsers.add(userId)) {
@@ -52,7 +54,9 @@ public class MoodInsightGenerator {
             String response = aiClient.chat(AiPrompt.MOOD_INSIGHT, content);
 
             // 解析并校验模型返回结果
-            return aiResultParser.parseMoodInsight(response);
+            MoodInsightVO result = aiResultParser.parseMoodInsight(response);
+            accountGuard.check(userId, userVersion);
+            return result;
 
         } finally {
             // 无论成功还是失败，都解除生成限制
