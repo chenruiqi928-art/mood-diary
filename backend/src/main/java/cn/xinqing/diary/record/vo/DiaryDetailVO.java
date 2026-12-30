@@ -45,4 +45,7 @@ public class DiaryDetailVO {
 
     // 是否已有AI分析结果
     private Boolean analyzed;
+
+    // 当前日记是否已收藏
+    private Boolean favorite;
 }

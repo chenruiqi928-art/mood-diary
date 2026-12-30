@@ -36,6 +36,7 @@ public interface DiaryMapper extends BaseMapper<Diary> {
                 d.mood_type AS moodType,
                 d.mood_score AS moodScore,
                 d.record_type AS recordType,
+                d.is_favorite AS favorite,
                 d.record_time AS recordTime,
 
                 EXISTS (
@@ -47,6 +48,10 @@ public interface DiaryMapper extends BaseMapper<Diary> {
             FROM diary d
 
             WHERE d.user_id = #{userId}
+
+            <if test="query.favoriteOnly == true">
+                AND d.is_favorite = 1
+            </if>
 
             <if test="query.keyword != null
                       and query.keyword != ''">
@@ -107,6 +112,7 @@ public interface DiaryMapper extends BaseMapper<Diary> {
                     d.mood_type AS moodType,
                     d.mood_score AS moodScore,
                     d.record_type AS recordType,
+                    d.is_favorite AS favorite,
                     d.record_time AS recordTime,
                     d.update_time AS updateTime,
 
@@ -211,5 +217,24 @@ public interface DiaryMapper extends BaseMapper<Diary> {
 
             @Param("userId") Long userId
     );
+
+
+    /**
+     * 修改当前用户的日记收藏状态
+     * 收藏操作不改变日记正文的修改时间
+     */
+    @Update("""
+            UPDATE diary
+            SET is_favorite = #{favorite},
+                update_time = update_time
+            WHERE id = #{diaryId}
+            AND user_id = #{userId}
+            """)
+    int updateFavorite(
+            @Param("diaryId") Long diaryId,
+            @Param("userId") Long userId,
+            @Param("favorite") Boolean favorite
+    );
+
 
 }

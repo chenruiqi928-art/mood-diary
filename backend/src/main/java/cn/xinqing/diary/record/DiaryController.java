@@ -195,4 +195,38 @@ public class DiaryController {
         );
         }
 
+        /**
+         * 收藏或取消收藏日记
+         */
+        @PutMapping("/{id}/favorite")
+        public ResponseEntity<Result<Void>> updateFavorite(
+                @AuthenticationPrincipal Jwt jwt,
+                @PathVariable("id") Long diaryId,
+                @RequestParam("favorite") boolean favorite) {
+
+        // 1. 获取当前登录用户ID
+        Long userId = Long.valueOf(jwt.getSubject());
+
+        // 2. 调用收藏业务
+        boolean success = diaryService.updateFavorite(
+                userId,
+                diaryId,
+                favorite
+        );
+
+        // 3. 日记不存在或无权操作
+        if (!success) {
+                return ResponseEntity.status(404)
+                        .body(Result.error(
+                                404,
+                                "日记不存在"
+                        ));
+        }
+
+        // 4. 返回操作成功
+        return ResponseEntity.ok(
+                Result.success()
+        );
+        }
+
 }

@@ -580,3 +580,99 @@ dialog.profile-dialog { border-radius: 20px; padding: clamp(20px, 5vw, 32px); }
   .admin-pagination span:first-child { width: 100%; }
   .admin-pagination button { padding: 8px 10px; }
 }
+
+/* =========================
+   日记收藏功能
+   ========================= */
+
+/* 收藏筛选区域 */
+.favorite-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 18px 0 4px;
+}
+
+/* 只看收藏按钮 */
+.favorite-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 17px;
+  font-size: 14px;
+  color: #687a70;
+  background: transparent;
+  border: 1px solid #dce3d8;
+  border-radius: 24px;
+  transition: all 0.2s ease;
+}
+
+.favorite-filter:hover {
+  color: #a87528;
+  border-color: #e1c48d;
+  background: #fff9eb;
+}
+
+.favorite-filter.active {
+  color: #98651c;
+  background: #fbf0d7;
+  border-color: #e8ce96;
+}
+
+/* 日记与收藏按钮横向排列 */
+.diary-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.diary-entry-row .entry {
+  flex: 1;
+  min-width: 0;
+  border-bottom: none;
+}
+
+/* 收藏星星 */
+.favorite-star {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #a5aea5;
+  transition: all 0.2s ease;
+}
+
+/* 鼠标悬停 */
+.favorite-star:enabled:hover {
+  color: #d49b38;
+  background: #faf0db;
+  transform: scale(1.12);
+}
+
+/* 已收藏状态 */
+.favorite-star.active {
+  color: #dba63e;
+}
+
+/* 点击反馈 */
+.favorite-star:enabled:active {
+  transform: scale(0.9);
+}
+
+/* 手机端适配 */
+@media (max-width: 600px) {
+
+  .diary-entry-row {
+    gap: 6px;
+  }
+
+  .favorite-star {
+    width: 36px;
+    height: 36px;
+  }
+
+  .favorite-toolbar {
+    padding-top: 14px;
+  }
+
+}

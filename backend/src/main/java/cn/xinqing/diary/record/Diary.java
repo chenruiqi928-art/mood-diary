@@ -39,6 +39,9 @@ public class Diary {
     // 记录类型：0快速记录，1完整日记
     private Integer recordType;
 
+    // 是否收藏：0未收藏，1已收藏
+    private Integer isFavorite;
+
     // 心情记录时间，补写正文时保持不变
     private LocalDateTime recordTime;
 

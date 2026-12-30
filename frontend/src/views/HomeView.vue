@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { ChevronDown, ChevronRight, ChevronLeft, X, Sunrise } from 'lucide-vue-next'
+import {  ChevronDown,  ChevronRight,  ChevronLeft,  X,  Sunrise,  Star } from 'lucide-vue-next'
 import { dayKey, clock, moods } from '../preview'
 import DiaryForm from '../components/DiaryForm.vue'
 import AiAnalysis from '../components/AiAnalysis.vue'
@@ -8,7 +8,7 @@ import MoodFace from '../components/MoodFace.vue'
 import Trend from '../components/Trend.vue'
 import { useUserStore } from '../stores/user'
 import { useRouter } from 'vue-router'
-import { getDiaryPage, getDiaryDetail, deleteDiary } from '../api/diary'
+import { getDiaryPage, getDiaryDetail, deleteDiary, updateDiaryFavorite } from '../api/diary'
 import { getCalendar, getOverview, getTrend } from '../api/statistics'
 import MoodDistribution from '../components/MoodDistribution.vue'
 import FactorStatistics from '../components/FactorStatistics.vue'
@@ -128,6 +128,12 @@ const filterDate = ref('')
 
 // 心情筛选
 const filterMood = ref('')
+
+// 是否只显示收藏的日记
+const favoriteOnly = ref(false)
+
+// 正在操作收藏的日记ID，防止重复点击
+const favoriteLoadingId = ref(null)
 
 // 当前页码
 const currentPage = ref(1)
@@ -390,7 +396,10 @@ function formatDiary(item) {
     tagIds: item.tags.map(tag => tag.id),
     time: Date.parse(item.recordTime + '+08:00'),
     recordType: item.recordType,
-    analyzed: item.analyzed
+    analyzed: item.analyzed,
+
+    // 日记收藏状态
+    favorite: Boolean(item.favorite)
   }
 }
 
@@ -494,6 +503,11 @@ const isCalendar = tab.value === 2
     page: currentPage.value,
     pageSize: pageSize.value,
 
+    // 仅在我的日记页面启用收藏筛选
+    favoriteOnly: isCalendar
+      ? undefined
+      : favoriteOnly.value || undefined,
+
     // 日历页面不使用关键词筛选
     keyword: isCalendar
       ? undefined
@@ -557,6 +571,7 @@ function resetFilters() {
   query.value = ''
   filterDate.value = ''
   filterMood.value = ''
+  favoriteOnly.value = false
 
   searchDiaries()
 }
@@ -653,6 +668,60 @@ async function finishDiaryChange(notice) {
     tab.value === 2 && loadCalendar(),
     (tab.value === 0 || tab.value === 3) && loadTrend()
   ])
+}
+
+// 收藏或取消收藏日记
+async function toggleFavorite(entry) {
+
+  // 防止重复点击
+  if (favoriteLoadingId.value !== null) return
+
+  favoriteLoadingId.value = entry.id
+
+  // 获取目标收藏状态
+  const newFavorite = !entry.favorite
+
+  try {
+
+    // 请求后端修改收藏状态
+    await updateDiaryFavorite(entry.id, newFavorite)
+
+    // 更新当前日记收藏状态
+    entry.favorite = newFavorite
+
+    // 同步首页最近日记和日记列表
+    for (const item of [
+      ...recentDiaries.value,
+      ...diaryList.value
+    ]) {
+      if (item.id === entry.id) {
+        item.favorite = newFavorite
+      }
+    }
+
+    // 同步日记详情弹窗
+    if (detail.value?.id === entry.id) {
+      detail.value.favorite = newFavorite
+    }
+
+    // 在只看收藏模式下取消收藏，重新加载分页数据
+    if (
+      tab.value === 1 &&
+      favoriteOnly.value &&
+      !newFavorite
+    ) {
+      await loadDiaryList()
+    }
+
+  } catch (error) {
+
+    window.alert(error.message || '收藏操作失败，请稍后重试')
+
+  } finally {
+
+    favoriteLoadingId.value = null
+
+  }
 }
 
 // 用户确认后才发送删除请求，失败时保留详情以便重试。
@@ -1052,13 +1121,85 @@ async function handleLogout() {
 
           </form>
 
-        <button class="entry" v-for="entry in shown" :key="entry.id" @click="open(entry)">
-          <time>{{dayKey(entry.time)===today?'今天':dayKey(entry.time).slice(5).replace('-','/')}}<small>{{clock(entry.time)}}</small></time>
-          <div><b>{{entry.title||entry.body||'快速记录'}}</b>
-            <p v-if="entry.title">{{entry.body}}</p>
-            <small><MoodFace :index="entry.mood"/>{{moods[entry.mood]}} · {{entry.score}} 分　{{entry.tags.map(tag=>'#'+tag).join(' ')}}</small>
-          </div>
-        </button>
+          <!-- 收藏筛选 -->
+            <div v-if="tab === 1" class="favorite-toolbar">
+
+              <button
+                type="button"
+                class="favorite-filter"
+                :class="{ active: favoriteOnly }"
+                :aria-pressed="favoriteOnly"
+                :disabled="listLoading || favoriteLoadingId !== null"
+                @click="favoriteOnly = !favoriteOnly; searchDiaries()"
+              >
+                <Star
+                  :size="17"
+                  :fill="favoriteOnly ? 'currentColor' : 'none'"
+                />
+
+                只看收藏
+              </button>
+
+            </div>
+
+        <!-- 日记列表 -->
+          <div
+            v-for="entry in shown"
+            :key="entry.id"
+            class="diary-entry-row"
+          >
+
+            <!-- 点击日记打开详情 -->
+            <button
+              type="button"
+              class="entry"
+              @click="open(entry)"
+            >
+              <time>
+                {{ dayKey(entry.time) === today
+                  ? '今天'
+                  : dayKey(entry.time).slice(5).replace('-', '/') }}
+
+                <small>{{ clock(entry.time) }}</small>
+              </time>
+
+              <div>
+                <b>{{ entry.title || entry.body || '快速记录' }}</b>
+
+                <p v-if="entry.title">
+                  {{ entry.body }}
+                </p>
+
+                <small>
+                  <MoodFace :index="entry.mood" />
+
+                  {{ moods[entry.mood] }} · {{ entry.score }} 分
+
+                  {{ entry.tags.map(tag => '#' + tag).join(' ') }}
+                </small>
+              </div>
+
+            </button>
+
+  <!-- 收藏按钮 -->
+  <button
+    type="button"
+    class="favorite-star"
+    :class="{ active: entry.favorite }"
+    :disabled="favoriteLoadingId !== null || currentLoading"
+    :title="entry.favorite ? '取消收藏' : '收藏日记'"
+    :aria-label="entry.favorite ? '取消收藏' : '收藏日记'"
+    :aria-pressed="entry.favorite"
+    @click="toggleFavorite(entry)"
+  >
+    <Star
+      :size="21"
+      :stroke-width="1.7"
+      :fill="entry.favorite ? 'currentColor' : 'none'"
+    />
+  </button>
+
+</div>
 
        <!-- 加载状态 -->
           <p v-if="currentLoading">

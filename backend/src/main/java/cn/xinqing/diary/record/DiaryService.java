@@ -418,6 +418,38 @@ public class DiaryService {
         return rows == 1;
         }
 
+        /**
+         * 修改日记收藏状态
+         * 仅允许操作当前用户自己的日记
+         */
+        @Transactional(rollbackFor = Exception.class)
+        public boolean updateFavorite(
+                Long userId,
+                Long diaryId,
+                Boolean favorite) {
+
+        // 1. 查询并锁定当前用户的日记
+        Diary diary = diaryMapper.selectForUpdate(
+                diaryId,
+                userId
+        );
+
+        // 2. 日记不存在或不属于当前用户
+        if (diary == null) {
+                return false;
+        }
+
+        // 3. 更新收藏状态
+        // 重复提交相同状态也视为成功
+        diaryMapper.updateFavorite(
+                diaryId,
+                userId,
+                favorite
+        );
+
+        return true;
+        }
+
 
 
 }

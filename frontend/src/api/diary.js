@@ -38,3 +38,12 @@ export function analyzeDiary(id) {
 export function getDiaryAnalysis(id) {
   return request.get(`/diaries/${id}/analysis`)
 }
+
+// 收藏或取消收藏日记
+export function updateDiaryFavorite(id, favorite) {
+  return request.put(`/diaries/${id}/favorite`, null, {
+    params: {
+      favorite
+    }
+  })
+}

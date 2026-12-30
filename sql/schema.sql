@@ -22,6 +22,7 @@ CREATE TABLE diary (
     mood_type VARCHAR(20) NOT NULL CHECK (mood_type IN ('开心','平静','兴奋','难过','焦虑','生气','疲惫','迷茫')),
     mood_score TINYINT NOT NULL CHECK (mood_score BETWEEN 1 AND 10),
     record_type TINYINT NOT NULL COMMENT '0 快速记录，1 完整日记',
+    is_favorite TINYINT NOT NULL DEFAULT 0 COMMENT '是否收藏：0未收藏，1已收藏',
     record_time DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     create_time DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     update_time DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),

@@ -46,4 +46,7 @@ public class DiaryQueryDTO {
         message = "心情类型不正确"
     )
     private String moodType;
+
+    // 是否只查询已收藏的日记
+    private Boolean favoriteOnly;
 }
